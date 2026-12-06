@@ -15,7 +15,7 @@ SITE = {
     'name': 'Erasmus Leganés',               # provisional
     'updated': '2026-12-06',
     # Mientras las habitaciones sean de muestra y falten los datos legales, no indexar.
-    'prelaunch': True,
+    'prelaunch': False,
 }
 CONTACT = {  # MUESTRA: sustituir por los reales
     'whatsapp': '34600000000',
@@ -109,7 +109,7 @@ def page(key, lang, title, desc, body, room=None, crumbs=None, faqs=None, schema
                       "acceptedAnswer": {"@type": "Answer", "text": strip(a)}} for q, a in faqs]})
     if schema: graph += schema
     ld = json.dumps({"@context": "https://schema.org", "@graph": graph}, ensure_ascii=False).replace('</', '<\\/')
-    robots = '<meta name="robots" content="noindex, follow">' if SITE['prelaunch'] else ''
+    robots = '<meta name="robots" content="noindex, follow">' if (SITE['prelaunch'] or (room and SAMPLE_ROOMS)) else ''
     nav = ''.join(f'<a href="{url(k,lang)}"{" class=on" if k==key else ""}>{L(NAVL[k],lang)}</a>' for k in NAV)
     sw = ''.join(f'<a href="{alts[l]}" hreflang="{l}" lang="{l}"{" aria-current=page" if l==lang else ""}>{l.upper()}</a>' for l in LANGS)
     bc = ''
@@ -605,6 +605,7 @@ Sitemap: {D}/sitemap.xml
     # sitemap con alternativas
     seen = []
     for k, r in PAGES:
+        if r and SAMPLE_ROOMS: continue  # fichas de muestra fuera del sitemap
         if (k, r) not in seen: seen.append((k, r))
     xs = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">']
     for k, r in seen:
