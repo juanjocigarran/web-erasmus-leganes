@@ -209,8 +209,15 @@ def specs(r, lang):
             (T(lang,'Size','Tamaño'), f"{r['m2']} m²"), (T(lang,'Bed','Cama'), f"{r['bed']} cm"),
             (T(lang,'Bathroom','Baño'), T(lang,'private','privado') if r['bath'] else T(lang,'shared','compartido')),
             (T(lang,'Flatmates','Compañeros'), str(r['mates'])), (T(lang,'Window','Ventana'), L(W[r['win']],lang)),
-            (T(lang,'Available','Disponible'), fmt_date(r['frm'], lang)), (T(lang,'Minimum stay','Estancia mínima'), f"{r['min']} {T(lang,'months','meses')}")]
+            (T(lang,'Available','Disponible'), fmt_date(r['frm'], lang)), (T(lang,'Minimum stay','Estancia mínima'), f"{r['min']} {T(lang,'months','meses')}"),
+            (T(lang,'Weekly cleaning','Limpieza semanal','Pulizia settimanale'), cleaning_txt(r, lang))]
     return rows
+
+def cleaning_txt(r, lang):
+    # r['cleaning']: 'optional' (precio a consultar, por defecto) o 'included'
+    if r.get('cleaning', 'optional') == 'included':
+        return T(lang, 'Weekly room cleaning included', 'Limpieza semanal de la habitación incluida', 'Pulizia settimanale della stanza inclusa')
+    return T(lang, 'Optional weekly room cleaning, price on request', 'Limpieza semanal de la habitación opcional, precio a consultar', 'Pulizia settimanale della stanza facoltativa, prezzo su richiesta')
 
 def card(r, lang):
     f = FLATS[r['flat']]
@@ -218,7 +225,7 @@ def card(r, lang):
     tag = '<span class="tag sample">SAMPLE</span>' if SAMPLE_ROOMS else ''
     return (f'<article class="room" data-price="{r["price"]}" data-flat="{r["flat"]}" data-bills="{r["bills"]}" data-bath="{int(r["bath"])}">'
             f'<div class="pic">{room_svg(r)}{tag}</div><div class="body">'
-            f'<div class="price">{eur(r["price"],lang)}<small> / {T(lang,"month","mes")}</small></div><div><b>{bills_txt(r,lang)}</b></div><div class="avail">{avail_text(r,lang)}</div>'
+            f'<div class="price">{eur(r["price"],lang)}<small> / {T(lang,"month","mes")}</small></div><div><b>{bills_txt(r,lang)}</b></div><div class="avail">{avail_text(r,lang)}</div><div class="avail">{cleaning_txt(r,lang)}</div>'
             f'<h3 style="margin:0"><a href="{url("rooms",lang,r["id"])}">{e(f[lang])} · {r["id"].upper()}</a></h3>'
             '<div class="specs">' + ''.join(f'<div><span>{k}</span> {v}</div>' for k, v in sp[:2] + sp[3:9:1] if k) + '</div>'
             f'<a class="btn ink" href="{url("rooms",lang,r["id"])}">{T(lang,"See room","Ver habitación")}</a></div></article>')
@@ -391,6 +398,8 @@ def build_lang(lang):
         (T(lang,'How much does a student room cost in Leganés?','¿Cuánto cuesta una habitación de estudiante en Leganés?'),
          T(lang,'Rooms in shared flats in Leganés are usually advertised at about €350–550 a month, against a median of about €550–600 in Madrid city (Idealista and HousingAnywhere, Q2 2026). The UC3M hall in Leganés costs €872–1,075 with full board.',
            'Las habitaciones en pisos compartidos de Leganés se anuncian normalmente entre 350 y 550 € al mes, frente a una mediana de 550–600 € en Madrid capital (Idealista y HousingAnywhere, 2.º trimestre de 2026). El colegio mayor de la UC3M en Leganés cuesta 872–1.075 € con pensión completa.')),
+        (T(lang,'Is room cleaning available?','¿Hay servicio de limpieza de la habitación?','C’è un servizio di pulizia della stanza?'),
+         T(lang,'Yes. You can add a weekly cleaning of your room; ask us for the price.','Sí. Puedes añadir una limpieza semanal de tu habitación; consúltanos el precio.','Sì. Puoi aggiungere una pulizia settimanale della tua stanza; chiedici il prezzo.')),
         (T(lang,'Can I rent for one semester only?','¿Puedo alquilar solo un cuatrimestre?'),
          T(lang,'Yes. Each listing shows its minimum stay; most rooms accept one semester (about 5 months).','Sí. Cada ficha indica la estancia mínima; la mayoría admite un cuatrimestre (unos 5 meses).')),
         (T(lang,'Can I register (empadronarme) at the flat?','¿Puedo empadronarme en el piso?'),
