@@ -135,3 +135,8 @@ footer .grid a{display:block;padding:4px 0}
 .gallery{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,16em),1fr))}
 .gallery .pic{border-radius:14px;overflow:hidden;background:var(--ochre2)}
 .gallery svg{display:block;width:100%;height:auto}
+.gallery.photos{grid-template-columns:repeat(auto-fill,minmax(min(100%,15em),1fr))}
+figure.ph{margin:0;border-radius:14px;overflow:hidden;background:var(--soft)}
+figure.ph img{display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:cover}
+.soon{display:flex;flex-direction:column;gap:4px;margin:12px 0;padding:14px 16px;border:2px dashed var(--ink);border-radius:14px;background:var(--card)}
+.mini{margin-top:12px}.mini .gallery.photos{grid-template-columns:repeat(3,1fr);gap:8px}

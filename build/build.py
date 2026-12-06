@@ -222,6 +222,59 @@ PRICE_SRC = [('Idealista Q2 2026', 'https://madridinforma.es/alquiler-habitacion
              ('HousingAnywhere Q2 2026', 'https://madridinforma.es/alquiler-estudiantes-madrid-habitaciones-600-euros/'),
              ('Colegios Mayores UC3M 2026/27', 'https://colegiosmayores.fund.uc3m.es/en/fernando-abril-martorell/')]
 
+
+# ---------- PHOTOS (real, exterior; Dec 2026) ----------
+# (file stem, alt en, alt es, alt it). Files in build/img/<stem>-1200.webp and -600.webp
+PHOTOS = [
+    ('metro-julian-besteiro', 'Entrance to Julián Besteiro MetroSur station (line 12) in Leganés, with trees and a wide pavement',
+     'Entrada de la estación Julián Besteiro de MetroSur (línea 12) en Leganés, con árboles y acera amplia',
+     'Ingresso della stazione Julián Besteiro della MetroSur (linea 12) a Leganés, con alberi e un ampio marciapiede'),
+    ('jardines-barrio', 'Fenced garden with lawn and trees between residential blocks in Leganés',
+     'Jardín vallado con césped y árboles entre bloques de viviendas en Leganés',
+     'Giardino recintato con prato e alberi tra i palazzi residenziali di Leganés'),
+    ('supermercado-barrio', 'Dia supermarket on a Leganés street, open Monday to Saturday 9:00–21:30 and Sunday 10:00–15:00',
+     'Supermercado Dia en una calle de Leganés, abierto de lunes a sábado de 9:00 a 21:30 y domingos de 10:00 a 15:00',
+     'Supermercato Dia in una via di Leganés, aperto dal lunedì al sabato 9:00–21:30 e la domenica 10:00–15:00'),
+    ('farmacia-barrio', 'Neighbourhood pharmacy with its green cross on the ground floor of a residential building in Leganés',
+     'Farmacia de barrio con su cruz verde en el bajo de un edificio de viviendas en Leganés',
+     'Farmacia di quartiere con la croce verde al piano terra di un palazzo residenziale di Leganés'),
+    ('pista-hielo-leganes', 'Pabellón de Hielo de Leganés, the municipal ice rink with public skating sessions',
+     'Pabellón de Hielo de Leganés, la pista de hielo municipal con sesiones públicas de patinaje',
+     'Pabellón de Hielo de Leganés, la pista di pattinaggio comunale con sessioni aperte al pubblico'),
+    ('parque-biosaludable', 'Small park with outdoor fitness machines and benches next to residential blocks in Leganés',
+     'Parque pequeño con aparatos de gimnasia al aire libre y bancos junto a bloques de viviendas en Leganés',
+     'Piccolo parco con attrezzi per il fitness all’aperto e panchine accanto ai palazzi di Leganés'),
+    ('fuente-ranas', 'Fountain with bronze frog sculptures in a tree-lined square in Leganés',
+     'Fuente con esculturas de ranas de bronce en una plaza arbolada de Leganés',
+     'Fontana con sculture di rane in bronzo in una piazza alberata di Leganés'),
+    ('plaza-juegos', 'Square with outdoor exercise equipment and benches surrounded by brick buildings in Leganés',
+     'Plaza con aparatos de ejercicio al aire libre y bancos rodeada de edificios de ladrillo en Leganés',
+     'Piazza con attrezzi per l’esercizio all’aperto e panchine circondata da palazzi in mattoni a Leganés'),
+    ('fuente-mosaico', 'Fountain decorated with colourful ceramic mosaic and sculptures on a Leganés roundabout',
+     'Fuente decorada con mosaico cerámico de colores y esculturas en una glorieta de Leganés',
+     'Fontana decorata con mosaico in ceramica colorata e sculture in una rotonda di Leganés'),
+]
+from PIL import Image as _Img
+def _dims(stem, w):
+    with _Img.open(os.path.join(HERE, 'img', f'{stem}-{w}.webp')) as im: return im.size
+
+def photo(stem, lang, eager=False):
+    en, es, it = next((a, b, c) for s_, a, b, c in PHOTOS if s_ == stem)
+    alt = {'en': en, 'es': es, 'it': it}[lang]
+    w1, h1 = _dims(stem, 1200); w2, _ = _dims(stem, 600)
+    return (f'<figure class="ph"><img src="/assets/img/{stem}-600.webp" srcset="/assets/img/{stem}-600.webp {w2}w, /assets/img/{stem}-1200.webp {w1}w" '
+            f'sizes="(max-width: 700px) 100vw, 33vw" width="{w1}" height="{h1}" alt="{e(alt)}" loading="{"eager" if eager else "lazy"}" decoding="async"></figure>')
+
+def area_gallery(lang, n=None, heading=True):
+    items = PHOTOS if n is None else PHOTOS[:n]
+    h = (f'<h2>{T(lang,"The area in real photos","La zona, en fotos reales","La zona in foto reali")}</h2>'
+         f'<p>{T(lang,"Photos taken in Leganés in December 2026: transport, shops and green spaces you will use every day.","Fotos hechas en Leganés en diciembre de 2026: transporte, tiendas y zonas verdes que usarás a diario.","Foto scattate a Leganés a dicembre 2026: trasporti, negozi e aree verdi che userai ogni giorno.")}</p>') if heading else ''
+    return h + '<div class="gallery photos">' + ''.join(photo(s_, lang) for s_, *_ in items) + '</div>'
+
+def interiors_soon(lang):
+    return (f'<div class="soon"><b>{T(lang,"Interior photos coming soon","Fotos del interior, próximamente","Foto degli interni in arrivo")}</b>'
+            f'<span>{T(lang,"Until then we show you the room and the flat on a live video call.","Mientras tanto, te enseñamos la habitación y el piso por videollamada en directo.","Nel frattempo ti mostriamo la stanza e l’appartamento in videochiamata dal vivo.")}</span></div>')
+
 HERO_SVG = open(os.path.join(HERE, 'hero.svg'), encoding='utf-8').read()
 
 def build_lang(lang):
@@ -272,6 +325,7 @@ def build_lang(lang):
 <div><b>{T(lang,"3. Contract","3. Contrato")}</b>{T(lang,"A seasonal contract for your study period, with your UC3M admission letter.","Contrato de temporada por tu periodo de estudios, con tu carta de admisión de la UC3M.")}</div>
 <div><b>{T(lang,"4. Move in","4. Entrada")}</b>{T(lang,"Deposit as set by law and an inventory with photos.","Fianza según la ley e inventario con fotos.")}</div></div></div>
 <div class="panel"><h2 style="font-size:26px">{T(lang,"Price context","Contexto de precios")}</h2>{bars(lang)}{src(lang,PRICE_SRC)}</div></div>
+<div style="margin-top:32px">{interiors_soon(lang)}{area_gallery(lang)}</div>
 <h2 style="margin-top:32px">{T(lang,"Ask about a room","Pregunta por una habitación")}</h2>{contact_box(lang)}</div></div>
 <script>{{const f=document.getElementById('filters');f.hidden=false;const g=i=>document.getElementById(i);const run=()=>{{const m=+g('fMax').value,fl=g('fFlat').value,b=g('fBills').checked,ba=g('fBath').checked;document.querySelectorAll('#list .room').forEach(c=>{{const ok=+c.dataset.price<=m&&(!fl||c.dataset.flat===fl)&&(!b||c.dataset.bills==='0')&&(!ba||c.dataset.bath==='1');c.classList.toggle('hide',!ok)}})}};f.addEventListener('change',run)}}</script>'''
     faqs_rooms = [
@@ -300,7 +354,7 @@ def build_lang(lang):
         tbl = '<div class="scroll"><table><tbody>' + ''.join(f'<tr><th>{k}</th><td>{v}</td></tr>' for k, v in sp) + \
               f'<tr><th>{T(lang,"Rent","Renta")}</th><td>{eur(r["price"],lang)} / {T(lang,"month","mes")} · {bills_txt(r,lang)}</td></tr>' + \
               f'<tr><th>{T(lang,"Owner","Propietario")}</th><td>{OWNERS[r["owner"]][lang]}</td></tr></tbody></table></div>'
-        body = f'''<div class="band"><div class="wrap cols"><div><div class="gallery"><div class="pic">{room_svg(r)}</div></div>{sample_note(lang)}</div>
+        body = f'''<div class="band"><div class="wrap cols"><div><div class="gallery"><div class="pic">{room_svg(r)}</div></div>{interiors_soon(lang)}{sample_note(lang)}<div class="mini">{area_gallery(lang, 3, heading=False)}</div></div>
 <div><div class="price">{eur(r["price"],lang)}<small> / {T(lang,"month","mes")}</small></div><p><b>{bills_txt(r,lang)}</b></p>{tbl}
 <h2 style="font-size:24px;margin-top:20px">{T(lang,"Ask about this room","Pregunta por esta habitación")}</h2>{contact_box(lang, r["id"])}</div></div></div>'''
         title = room_title(r, lang)
@@ -475,7 +529,8 @@ def build_lang(lang):
 <div class="panel"><h2 style="font-size:24px">{T(lang,"Health","Salud")}</h2><p>{T(lang,"Hospital Universitario Severo Ochoa (MetroSur stop of the same name) and 9 public health centres. Emergencies: 112.","Hospital Universitario Severo Ochoa (parada de MetroSur con su nombre) y 9 centros de salud públicos. Emergencias: 112.")}</p></div>
 <div class="panel"><h2 style="font-size:24px">{T(lang,"Shopping and sport","Compras y deporte")}</h2><p>{T(lang,"Westfield Parquesur, one of Spain's largest shopping centres, plus Arroyosur and Plaza Nueva. Municipal pools, sports halls, an ice rink and five public libraries.","Westfield Parquesur, uno de los mayores centros comerciales de España, además de Arroyosur y Plaza Nueva. Piscinas municipales, polideportivos, pista de hielo y cinco bibliotecas públicas.")}</p></div>
 <div class="panel"><h2 style="font-size:24px">{T(lang,"Parks, football and fiestas","Parques, fútbol y fiestas")}</h2><p>{T(lang,"Parque de Polvoranca, about 150 ha with lagoons. CD Leganés plays in LaLiga Hypermotion in 2026-27 at Estadio Butarque. Fiestas de Butarque in mid-August.","Parque de Polvoranca, unas 150 ha con lagunas. El CD Leganés juega en LaLiga Hypermotion en 2026-27 en el Estadio de Butarque. Fiestas de Butarque a mediados de agosto.")}</p></div></div>
-<div class="wrap">{src(lang,[('Padrón 1/1/2025','https://citypopulation.de/en/spain/madrid/madrid/28074__legan%C3%A9s/'),('Visit Madrid','https://www.visitmadrid.es/donde-ir-comunidad-madrid/area-metropolitana-madrid/leganes'),('Comunidad de Madrid','https://www.comunidad.madrid/node/6501'),('UC3M','https://uc3m.es/studentsupport/accommodation/advices-finding-accommodation-madrid')])}</div></div>'''
+<div class="wrap">{src(lang,[('Padrón 1/1/2025','https://citypopulation.de/en/spain/madrid/madrid/28074__legan%C3%A9s/'),('Visit Madrid','https://www.visitmadrid.es/donde-ir-comunidad-madrid/area-metropolitana-madrid/leganes'),('Comunidad de Madrid','https://www.comunidad.madrid/node/6501'),('UC3M','https://uc3m.es/studentsupport/accommodation/advices-finding-accommodation-madrid')])}</div></div>
+<div class="band soft"><div class="wrap">{area_gallery(lang)}</div></div>'''
     page('city', lang, T(lang, 'Living in Leganés as a student: neighbourhoods and services', 'Vivir en Leganés como estudiante: barrios y servicios'),
          T(lang, 'Neighbourhoods closest to UC3M, health care, shopping, parks, football and fiestas in Leganés, a city of about 196,000 people south of Madrid.',
            'Barrios más cercanos a la UC3M, sanidad, compras, parques, fútbol y fiestas en Leganés, ciudad de unos 196.000 habitantes al sur de Madrid.'),
@@ -518,6 +573,7 @@ def build():
     if os.path.isdir(OUT): shutil.rmtree(OUT)
     os.makedirs(os.path.join(OUT, 'assets'))
     shutil.copy(os.path.join(HERE, 'base.css'), os.path.join(OUT, 'assets', 'site.css'))
+    shutil.copytree(os.path.join(HERE, 'img'), os.path.join(OUT, 'assets', 'img'))
     for l in LANGS: build_lang(l)
     D = SITE['domain']
     # Raíz: idioma por navegador, enlace visible
