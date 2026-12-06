@@ -10,6 +10,12 @@
 - [Transport](https://tinbye.online/en/transport/)
 - [Living in Leganés](https://tinbye.online/en/living-in-leganes/)
 
+## Legal and administrative services for students (Cigarrán Abogados, Madrid)
+- [Legal help](https://tinbye.online/en/student-legal-services/)
+- [Legalise your degree](https://tinbye.online/en/student-legal-services/legalise-spanish-degree/)
+- [Student visa and TIE](https://tinbye.online/en/student-legal-services/student-visa-tie/)
+- [Staying after graduation](https://tinbye.online/en/student-legal-services/stay-after-graduation/)
+
 ## Rooms
 - [Student rooms near UC3M Leganés](https://tinbye.online/en/rooms/)
 
@@ -19,6 +25,10 @@
 - [¿Es seguro Leganés?](https://tinbye.online/es/es-seguro-leganes/)
 - [UC3M](https://tinbye.online/es/campus-uc3m-leganes/)
 - [Trámites](https://tinbye.online/es/tramites/)
+- [Ayuda legal](https://tinbye.online/es/servicios-estudiantes/)
+- [Legalizar tu título](https://tinbye.online/es/servicios-estudiantes/legalizar-titulo-universitario/)
+- [Estancia por estudios y TIE](https://tinbye.online/es/servicios-estudiantes/estancia-estudios-tie/)
+- [Quedarse tras los estudios](https://tinbye.online/es/servicios-estudiantes/quedarse-tras-los-estudios/)
 - [Transporte](https://tinbye.online/es/transporte/)
 - [Vivir en Leganés](https://tinbye.online/es/vivir-en-leganes/)
 
@@ -28,5 +38,9 @@
 - [Leganés è sicura?](https://tinbye.online/it/leganes-e-sicura/)
 - [UC3M](https://tinbye.online/it/campus-uc3m-leganes/)
 - [Pratiche](https://tinbye.online/it/pratiche/)
+- [Assistenza legale](https://tinbye.online/it/servizi-studenti/)
+- [Legalizzare il titolo](https://tinbye.online/it/servizi-studenti/legalizzare-titolo-universitario/)
+- [Soggiorno per studio e TIE](https://tinbye.online/it/servizi-studenti/soggiorno-studio-tie/)
+- [Restare dopo la laurea](https://tinbye.online/it/servizi-studenti/restare-dopo-la-laurea/)
 - [Trasporti](https://tinbye.online/it/trasporti/)
 - [Vivere a Leganés](https://tinbye.online/it/vivere-a-leganes/)

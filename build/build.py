@@ -4,7 +4,9 @@
 Uso: python3 build.py
 Datos editables: ROOMS, FLATS, OWNERS, CONTACT, SITE.
 """
-import json, os, shutil, html
+import json, os, shutil, html, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import servicios  # sección Servicios para estudiantes (Cigarrán Abogados)
 from datetime import date
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -82,6 +84,7 @@ SLUGS = {
     'privacy': ('privacy/', 'privacidad/', 'privacy/'),
     'cookies': ('cookies/', 'cookies/', 'cookie/'),
 }
+SLUGS.update(servicios.SLUGS)
 LANGS = ('en', 'es', 'it')
 def url(key, lang, room=None):
     i = LANGS.index(lang)
@@ -105,11 +108,13 @@ def T(lang, en, es, it=None):
 def eur(v, lang): return f'€{v}' if lang == 'en' else f'{v} €'
 def L(tpl, lang): return tpl[LANGS.index(lang)]
 
-NAV = ['rooms', 'campus', 'paperwork', 'transport', 'choose', 'contact']
+NAV = ['rooms', 'campus', 'paperwork', 'services', 'transport', 'choose', 'contact']
 NAVL = {'rooms': ('Rooms', 'Habitaciones', 'Stanze'), 'campus': ('UC3M', 'UC3M', 'UC3M'), 'paperwork': ('Paperwork', 'Trámites', 'Pratiche'),
         'transport': ('Transport', 'Transporte', 'Trasporti'), 'choose': ('Leganés or Madrid', 'Leganés o Madrid', 'Leganés o Madrid'), 'contact': ('Contact', 'Contacto', 'Contatti'),
         'safe': ('Is Leganés safe?', '¿Es seguro Leganés?', 'Leganés è sicura?'), 'city': ('Living in Leganés', 'Vivir en Leganés', 'Vivere a Leganés'), 'home': ('Home', 'Inicio', 'Home'),
         'legal': ('Legal notice', 'Aviso legal', 'Note legali'), 'privacy': ('Privacy', 'Privacidad', 'Privacy'), 'cookies': ('Cookies', 'Cookies', 'Cookie')}
+
+NAVL.update(servicios.NAVL)
 
 ORG = {"@type": "Organization", "@id": SITE['domain'] + '/#org', "name": SITE['name'], "url": SITE['domain'] + '/',
        "areaServed": {"@type": "City", "name": "Leganés"}}
@@ -147,7 +152,7 @@ def page(key, lang, title, desc, body, room=None, crumbs=None, faqs=None, schema
         body = f'<div class="band ph"><div class="wrap">{bc}<h1>{h1}</h1><p class="answer">{lead}</p><p class="updated">{T(lang,"Last checked","Revisado")}: {fmt_date(SITE["updated"],lang)}</p></div></div>' + body
     foot = f'''<footer class="band"><div class="wrap grid">
 <div><p class="logo" style="margin:0 0 8px"><i>C5</i>{e(SITE["name"])}</p><p>{T(lang,"Practical guide for international students at UC3M Leganés, and rooms let directly by their owners. Not affiliated with UC3M.","Guía práctica para estudiantes internacionales de la UC3M Leganés y habitaciones alquiladas directamente por sus propietarios. Sin vinculación con la UC3M.")}</p></div>
-<div>{''.join(f'<a href="{url(k,lang)}">{L(NAVL[k],lang)}</a>' for k in ['rooms','choose','safe','city','campus','paperwork','transport'])}</div>
+<div>{''.join(f'<a href="{url(k,lang)}">{L(NAVL[k],lang)}</a>' for k in ['rooms','choose','safe','city','campus','paperwork','services','transport'])}</div>
 <div>{''.join(f'<a href="{url(k,lang)}">{L(NAVL[k],lang)}</a>' for k in ['contact','legal','privacy','cookies'])}<p class="src" style="color:inherit;opacity:.8">{T(lang,"Information checked","Información revisada")}: {fmt_date(SITE["updated"],lang)}</p></div>
 </div></footer>'''
     doc = f'''<!DOCTYPE html>
@@ -369,7 +374,8 @@ def build_lang(lang):
  ('transport',T(lang,"Transport to Madrid","Transporte a Madrid"),T(lang,"C-5, MetroSur, buses, airport and night buses.","C-5, MetroSur, autobuses, aeropuerto y búhos.")),
  ('campus',T(lang,"UC3M Leganés campus","Campus UC3M Leganés"),T(lang,"Key dates 2026-27, offices, Welcome Day.","Fechas 2026-27, oficinas, Welcome Day.")),
  ('safe',T(lang,"Is Leganés safe?","¿Es seguro Leganés?"),T(lang,"Official crime figures compared with Madrid.","Datos oficiales de criminalidad frente a Madrid.")),
- ('city',T(lang,"Living in Leganés","Vivir en Leganés"),T(lang,"Neighbourhoods, health, shopping, parks.","Barrios, salud, compras, parques."))])}
+ ('city',T(lang,"Living in Leganés","Vivir en Leganés"),T(lang,"Neighbourhoods, health, shopping, parks.","Barrios, salud, compras, parques.")),
+ ('services',T(lang,"Legal and admin help","Ayuda legal y trámites","Assistenza legale e pratiche"),T(lang,"TIE, NIE, extensions, degree apostille, staying after graduation.","TIE, NIE, prórrogas, apostilla del título, quedarse al terminar.","TIE, NIE, proroghe, apostille del titolo, restare dopo la laurea."))])}
 </div></div></div>'''
     page('home', lang, T(lang, 'Student rooms near UC3M Leganés | Erasmus Leganés guide', 'Habitaciones para estudiantes en Leganés cerca de la UC3M'),
          T(lang, 'Rooms in shared flats a short walk from UC3M Leganés, let by the owners, plus a practical guide for Erasmus students: paperwork, transport and life in Leganés.',
@@ -548,7 +554,8 @@ def build_lang(lang):
 <div class="panel"><h2 style="font-size:26px">{T(lang,"Good to know","Conviene saber")}</h2><ul class="clean">
 <li>{T(lang,"EU students only declare sufficient resources; no fixed amount can be demanded.","Los estudiantes UE solo declaran recursos suficientes; no se puede exigir una cifra fija.")}</li>
 <li>{T(lang,"Anyone legally resident in the EU has the right to a basic bank account.","Cualquier residente legal en la UE tiene derecho a una cuenta de pago básica.")}</li>
-<li>{T(lang,"UC3M estimates living costs at about €700–800 a month.","La UC3M estima el coste de vida en unos 700–800 € al mes.")}</li></ul>
+<li>{T(lang,"UC3M estimates living costs at about €700–800 a month.","La UC3M estima el coste de vida en unos 700–800 € al mes.")}</li>
+<li><a href="{url('services',lang)}">{T(lang,"Legal help with your visa, TIE, extensions or degree legalisation","Ayuda legal con el visado, la TIE, las prórrogas o la legalización del título","Assistenza legale per visto, TIE, proroghe o legalizzazione del titolo")}</a></li></ul>
 {src(lang,[('Ministerio de Inclusión','https://www.inclusion.gob.es/en/web/migraciones/w/estancia-por-estudios'),('Policía Nacional','https://sede.policia.gob.es/portalCiudadano/_es/tramites_extranjeria_tramite_certificadoregistro_ciudadanoue.php'),('Ayuntamiento de Leganés','https://www.leganes.org/w/servicio-de-atencion-al-ciudadano-010'),('CRTM','https://crtm.es/tarjeta-transporte-publico-personal'),('Your Europe','https://europa.eu/youreurope/citizens/health/unplanned-healthcare/temporary-stays/index_en.htm')])}</div></div></div>'''
     faqs = [(T(lang,'Do Erasmus students from the EU need a NIE?','¿Los Erasmus de la UE necesitan NIE?'),
              T(lang,'For stays over 3 months, EU citizens must get the EU registration certificate, which carries the NIE number.','Para estancias de más de 3 meses, los ciudadanos UE deben obtener el certificado de registro, que incluye el número NIE.')),
@@ -620,12 +627,13 @@ def build_lang(lang):
     pend = f'<span class="pend" style="background:var(--ochre2);padding:1px 6px;border-radius:4px">{T(lang,"pending","pendiente")}</span>'
     body = f'''<div class="band legal"><div class="wrap"><h2>{T(lang,"Website owner","Titular")}</h2><p>{T(lang,"In compliance with article 10 of Spanish Law 34/2002 (LSSI), the owner of this website is","En cumplimiento del artículo 10 de la Ley 34/2002 (LSSI), el titular de este sitio web es","Ai sensi dell’articolo 10 della legge spagnola 34/2002 (LSSI), il titolare di questo sito è")}:</p>
 <p>{TITULAR["name"]} · NIF {TITULAR["nif"]}<br>{T(lang,"Address","Domicilio","Indirizzo")}: {TITULAR["address"]}<br>Email: <a href="mailto:{TITULAR["email"]}">{TITULAR["email"]}</a> · {T(lang,"Phone","Teléfono","Telefono")}: {TITULAR["phone"]}</p>
-<h2>{T(lang,"Purpose","Objeto")}</h2><p>{T(lang,"Information for international students at UC3M Leganés and advertising of rooms owned by the site's owners. General information is given in good faith from the public sources cited; check official sources before acting on it.","Información para estudiantes internacionales de la UC3M Leganés y publicidad de habitaciones propiedad de los titulares. La información general se ofrece de buena fe a partir de las fuentes públicas citadas; compruébala en las fuentes oficiales antes de actuar.")}</p>
+<h2>{T(lang,"Purpose","Objeto")}</h2><p>{T(lang,"Information for international students at UC3M Leganés, advertising of rooms owned by the site's owners and of the legal services for students of Cigarrán Abogados, S.L. General information is given in good faith from the public sources cited; check official sources before acting on it.","Información para estudiantes internacionales de la UC3M Leganés, publicidad de habitaciones propiedad de los titulares y de los servicios jurídicos para estudiantes de Cigarrán Abogados, S.L. La información general se ofrece de buena fe a partir de las fuentes públicas citadas; compruébala en las fuentes oficiales antes de actuar.")}</p>
 <h2>{T(lang,"Intellectual property and links","Propiedad intelectual y enlaces")}</h2><p>{T(lang,"Texts, photos and design belong to the owner unless stated. The site is not affiliated with Universidad Carlos III de Madrid. Links to third-party sites are for information only.","Textos, fotos y diseño pertenecen al titular salvo indicación. El sitio no está vinculado a la Universidad Carlos III de Madrid. Los enlaces a terceros son meramente informativos.")}</p>
 <h2>{T(lang,"Law and jurisdiction","Ley y jurisdicción")}</h2><p>{T(lang,"Spanish law. Consumers may go to the courts of their domicile.","Legislación española. Los consumidores pueden acudir a los tribunales de su domicilio.")}</p></div></div>'''
     page('legal', lang, T(lang,'Legal notice','Aviso legal') + ' | ' + SITE['name'], T(lang,'Legal notice of the website.','Aviso legal del sitio web.'), body, crumbs=C('legal'), h1band=(T(lang,'Legal notice','Aviso legal'), ''))
     rows = [(T(lang,'Controller','Responsable'), f'{TITULAR["name"]} · NIF {TITULAR["nif"]} · {TITULAR["address"]} · <a href="mailto:{TITULAR["email"]}">{TITULAR["email"]}</a>'),
             (T(lang,'Purpose','Finalidad'), T(lang,'Answer accommodation enquiries received by email, phone or WhatsApp, arrange video calls and, where appropriate, prepare the rental contract.','Atender las consultas de alojamiento recibidas por correo, teléfono o WhatsApp, concertar videollamadas y, en su caso, preparar el contrato de arrendamiento.','Rispondere alle richieste di alloggio ricevute per email, telefono o WhatsApp, fissare videochiamate e, se del caso, preparare il contratto di locazione.')),
+            (T(lang,'Legal services','Servicios jurídicos','Servizi legali'), T(lang,'Enquiries about the legal services for students are handled by Cigarrán Abogados, S.L. (same address and email), as controller, to answer them and, if you hire the firm, to provide the service, subject to professional secrecy.','Las consultas sobre los servicios jurídicos para estudiantes las trata Cigarrán Abogados, S.L. (mismo domicilio y correo), como responsable, para responderlas y, si contratas, prestar el servicio, con sujeción al secreto profesional.','Le richieste sui servizi legali per studenti sono trattate da Cigarrán Abogados, S.L. (stesso indirizzo ed email), come titolare, per rispondere e, se conferisci l’incarico, prestare il servizio, nel rispetto del segreto professionale.')),
             (T(lang,'Legal basis','Base jurídica'), T(lang,'Steps prior to a contract at your request (art. 6.1.b GDPR) and legitimate interest in answering your message (art. 6.1.f).','Medidas precontractuales a petición tuya (art. 6.1.b RGPD) e interés legítimo en responder a tu mensaje (art. 6.1.f).')),
             (T(lang,'Retention','Conservación'), T(lang,'Enquiries without a contract: up to 12 months. Tenants: for the contract and the legal limitation periods.','Consultas sin contrato: hasta 12 meses. Inquilinos: durante el contrato y los plazos legales de prescripción.')),
             (T(lang,'Recipients','Destinatarios'), T(lang,'No transfers except legal obligations. The email provider (Google) and, if you use it, WhatsApp (Meta) process messages as processors or under their own terms, which may involve transfers to the United States covered by the EU-US Data Privacy Framework.','No se ceden datos salvo obligación legal. El proveedor de correo (Google) y, si lo usas, WhatsApp (Meta) tratan los mensajes como encargados o según sus condiciones, lo que puede suponer transferencias a Estados Unidos amparadas por el Marco de Privacidad de Datos UE-EE. UU.')),
@@ -635,6 +643,8 @@ def build_lang(lang):
     page('privacy', lang, T(lang,'Privacy policy','Política de privacidad') + ' | ' + SITE['name'], T(lang,'How we handle your data.','Cómo tratamos tus datos.'), body, crumbs=C('privacy'), h1band=(T(lang,'Privacy policy','Política de privacidad'), ''))
     body = '<div class="band legal"><div class="wrap"><p>' + T(lang,'This website does not use cookies or store anything in your browser, and it has no analytics or advertising tools, so no consent banner is needed (LSSI art. 22.2). Fonts are loaded from Google Fonts, which receives your IP address to deliver them. If analytics are added later, they will only load after you accept them.','Este sitio no usa cookies ni guarda nada en tu navegador, y no tiene herramientas de analítica ni publicidad, por lo que no necesita aviso de consentimiento (art. 22.2 LSSI). Las fuentes se cargan desde Google Fonts, que recibe tu dirección IP para servirlas. Si se añadiera analítica, solo se cargaría tras aceptarla.') + '</p></div></div>'
     page('cookies', lang, T(lang,'Cookie policy','Política de cookies') + ' | ' + SITE['name'], T(lang,'This site uses no cookies.','Este sitio no usa cookies.'), body, crumbs=C('cookies'), h1band=(T(lang,'Cookie policy','Política de cookies'), ''))
+
+    servicios.build(lang, sys.modules[__name__])
 
 
 def build():
@@ -687,11 +697,14 @@ Sitemap: {D}/sitemap.xml
     lines = [f'# {SITE["name"]}', '', '> Practical guide for international and Erasmus students at Universidad Carlos III de Madrid (UC3M), Leganés campus, and rooms in shared flats in Leganés let directly by a local family. Information checked ' + SITE['updated'] + '.', '', '## Guides (English)']
     for k in ['choose', 'safe', 'campus', 'paperwork', 'transport', 'city']:
         lines.append(f'- [{NAVL[k][0]}]({D}{url(k,"en")})')
+    lines += ['', '## Legal and administrative services for students (Cigarrán Abogados, Madrid)']
+    for k in ['services', 'degree', 'studyvisa', 'after']:
+        lines.append(f'- [{NAVL[k][0]}]({D}{url(k,"en")})')
     lines += ['', '## Rooms', f'- [Student rooms near UC3M Leganés]({D}{url("rooms","en")})', '', '## Español']
-    for k in ['rooms', 'choose', 'safe', 'campus', 'paperwork', 'transport', 'city']:
+    for k in ['rooms', 'choose', 'safe', 'campus', 'paperwork', 'services', 'degree', 'studyvisa', 'after', 'transport', 'city']:
         lines.append(f'- [{NAVL[k][1]}]({D}{url(k,"es")})')
     lines += ['', '## Italiano']
-    for k in ['rooms', 'choose', 'safe', 'campus', 'paperwork', 'transport', 'city']:
+    for k in ['rooms', 'choose', 'safe', 'campus', 'paperwork', 'services', 'degree', 'studyvisa', 'after', 'transport', 'city']:
         lines.append(f'- [{NAVL[k][2]}]({D}{url(k,"it")})')
     open(os.path.join(OUT, 'llms.txt'), 'w', encoding='utf-8').write('\n'.join(lines) + '\n')
     open(os.path.join(OUT, 'CNAME'), 'w').write(SITE['domain'].replace('https://', '') + '\n')
