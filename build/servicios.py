@@ -17,7 +17,7 @@ NAVL = {
     'studyvisa': ('Student visa and TIE', 'Estancia por estudios y TIE', 'Soggiorno per studio e TIE'),
     'after': ('Staying after graduation', 'Quedarse tras los estudios', 'Restare dopo la laurea'),
 }
-FIRM = {'name': 'Cigarrán Abogados', 'legal': 'Cigarrán Abogados, S.L.', 'street': 'C/ Vallehermoso, 15, principal', 'zip': '28015', 'city': 'Madrid',
+FIRM = {'name': 'Cigarrán Abogados', 'legal': 'Cigarrán Abogados, S.L.', 'nif': 'B84520113', 'street': 'C/ Vallehermoso, 15, principal', 'zip': '28015', 'city': 'Madrid',
         'email': 'info@cigarran.com', 'phone': '+34913558515', 'phone_label': '+34 913 558 515', 'web': 'https://cigarran.com'}
 
 SRC_CORPUS = [('LO 4/2000', 'https://www.boe.es/buscar/act.php?id=BOE-A-2000-544'), ('RD 1155/2024', 'https://www.boe.es/buscar/act.php?id=BOE-A-2024-24099'),
@@ -31,7 +31,7 @@ def build(lang, B):
     home = url('home', lang)
     C = lambda *ks: [(B.L(B.NAVL['home'], lang), home)] + [(B.L(B.NAVL[k], lang), url(k, lang)) for k in ks]
 
-    firm = {"@type": "LegalService", "@id": D + '/#cigarran', "name": FIRM['name'], "legalName": FIRM['legal'], "url": FIRM['web'],
+    firm = {"@type": "LegalService", "@id": D + '/#cigarran', "name": FIRM['name'], "legalName": FIRM['legal'], "taxID": FIRM['nif'], "url": FIRM['web'],
             "email": FIRM['email'], "telephone": FIRM['phone'], "knowsLanguage": ["en", "es"],
             "address": {"@type": "PostalAddress", "streetAddress": FIRM['street'], "postalCode": FIRM['zip'], "addressLocality": FIRM['city'], "addressRegion": "Comunidad de Madrid", "addressCountry": "ES"},
             "areaServed": [{"@type": "City", "name": "Leganés"}, {"@type": "AdministrativeArea", "name": "Comunidad de Madrid"}, {"@type": "Country", "name": "España"}]}
