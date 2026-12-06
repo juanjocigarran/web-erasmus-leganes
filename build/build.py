@@ -18,8 +18,8 @@ SITE = {
     'prelaunch': False,
 }
 CONTACT = {
-    'whatsapp': None,              # móvil con WhatsApp en formato 34XXXXXXXXX; None = sin botón de WhatsApp
-    'whatsapp_label': '',
+    'whatsapp': '34666512389',     # móvil de Rocío (Google Contacts); None = sin botón de WhatsApp
+    'whatsapp_label': '+34 666 512 389',
     'phone': '+34913558515',
     'phone_label': '+34 913 558 515',
     'email': 'info@cigarran.com',
