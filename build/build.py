@@ -23,13 +23,13 @@ CONTACT = {  # MUESTRA: sustituir por los reales
     'email': 'rooms@example.com',
     'sample': True,
 }
-OWNERS = {'fam': {'en': 'Family-run, let directly by the owners', 'es': 'Gestión familiar, alquiler directo de los propietarios'}}
+OWNERS = {'fam': {'en': 'Family-run, let directly by the owners', 'es': 'Gestión familiar, alquiler directo de los propietarios', 'it': 'Gestione familiare, affitto diretto dai proprietari'}}
 FLATS = {
-    'A': {'en': 'Flat A · Centro', 'es': 'Piso A · Centro', 'walk': 6, 'st': 'Leganés Central (C-5, L12)', 'stMin': 4, 'hue': '#e9b44c'},
-    'B': {'en': 'Flat B · Zarzaquemada', 'es': 'Piso B · Zarzaquemada', 'walk': 18, 'st': 'Zarzaquemada (C-5)', 'stMin': 4, 'hue': '#7fb3d5'},
-    'C': {'en': 'Flat C · San Nicasio', 'es': 'Piso C · San Nicasio', 'walk': 14, 'st': 'San Nicasio (L12)', 'stMin': 3, 'hue': '#9bc59d'},
+    'A': {'en': 'Flat A · Centro', 'es': 'Piso A · Centro', 'it': 'Appartamento A · Centro', 'walk': 6, 'st': 'Leganés Central (C-5, L12)', 'stMin': 4, 'hue': '#e9b44c'},
+    'B': {'en': 'Flat B · Zarzaquemada', 'es': 'Piso B · Zarzaquemada', 'it': 'Appartamento B · Zarzaquemada', 'walk': 18, 'st': 'Zarzaquemada (C-5)', 'stMin': 4, 'hue': '#7fb3d5'},
+    'C': {'en': 'Flat C · San Nicasio', 'es': 'Piso C · San Nicasio', 'it': 'Appartamento C · San Nicasio', 'walk': 14, 'st': 'San Nicasio (L12)', 'stMin': 3, 'hue': '#9bc59d'},
 }
-W = {'street': ('Street window', 'Ventana a la calle'), 'court': ('Courtyard window', 'Ventana a patio'), 'balcony': ('Balcony', 'Balcón')}
+W = {'street': ('Street window', 'Ventana a la calle', 'Finestra su strada'), 'court': ('Courtyard window', 'Ventana a patio', 'Finestra su cortile'), 'balcony': ('Balcony', 'Balcón', 'Balcone')}
 ROOMS = [  # MUESTRA
     dict(id='a1', flat='A', owner='fam', price=420, bills=0, m2=12, bed=135, bath=False, mates=4, win='street', frm='2027-01-20', min=5),
     dict(id='a2', flat='A', owner='fam', price=380, bills=0, m2=10, bed=90, bath=False, mates=4, win='court', frm='2027-01-20', min=5),
@@ -42,20 +42,20 @@ SAMPLE_ROOMS = True
 
 # Rutas por clave de página
 SLUGS = {
-    'home': ('', ''),
-    'rooms': ('rooms/', 'habitaciones/'),
-    'choose': ('leganes-or-madrid/', 'leganes-o-madrid/'),
-    'safe': ('is-leganes-safe/', 'es-seguro-leganes/'),
-    'campus': ('uc3m-leganes-campus/', 'campus-uc3m-leganes/'),
-    'paperwork': ('paperwork/', 'tramites/'),
-    'transport': ('transport/', 'transporte/'),
-    'city': ('living-in-leganes/', 'vivir-en-leganes/'),
-    'contact': ('contact/', 'contacto/'),
-    'legal': ('legal-notice/', 'aviso-legal/'),
-    'privacy': ('privacy/', 'privacidad/'),
-    'cookies': ('cookies/', 'cookies/'),
+    'home': ('', '', ''),
+    'rooms': ('rooms/', 'habitaciones/', 'stanze/'),
+    'choose': ('leganes-or-madrid/', 'leganes-o-madrid/', 'leganes-o-madrid/'),
+    'safe': ('is-leganes-safe/', 'es-seguro-leganes/', 'leganes-e-sicura/'),
+    'campus': ('uc3m-leganes-campus/', 'campus-uc3m-leganes/', 'campus-uc3m-leganes/'),
+    'paperwork': ('paperwork/', 'tramites/', 'pratiche/'),
+    'transport': ('transport/', 'transporte/', 'trasporti/'),
+    'city': ('living-in-leganes/', 'vivir-en-leganes/', 'vivere-a-leganes/'),
+    'contact': ('contact/', 'contacto/', 'contatti/'),
+    'legal': ('legal-notice/', 'aviso-legal/', 'note-legali/'),
+    'privacy': ('privacy/', 'privacidad/', 'privacy/'),
+    'cookies': ('cookies/', 'cookies/', 'cookie/'),
 }
-LANGS = ('en', 'es')
+LANGS = ('en', 'es', 'it')
 def url(key, lang, room=None):
     i = LANGS.index(lang)
     p = f'/{lang}/' + SLUGS[key][i]
@@ -65,17 +65,24 @@ def absu(p): return SITE['domain'] + p
 def e(s): return html.escape(str(s), quote=True)
 def fmt_date(s, lang):
     y, m, d = map(int, s.split('-'))
-    me = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec']
-    ms = ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic']
-    return f'{d} {(me if lang=="en" else ms)[m-1]} {y}'
-def T(lang, en, es): return en if lang == 'en' else es
+    M = {'en': ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'], 'es': ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'], 'it': ['gen','feb','mar','apr','mag','giu','lug','ago','set','ott','nov','dic']}
+    return f'{d} {M[lang][m-1]} {y}'
+IT = json.load(open(os.path.join(HERE, 'it.json'), encoding='utf-8')) if os.path.exists(os.path.join(HERE, 'it.json')) else {}
+MISSING = []
+def T(lang, en, es, it=None):
+    if lang == 'en': return en
+    if lang == 'es': return es
+    if it is not None: return it
+    if en in IT: return IT[en]
+    MISSING.append(en); return en
 def eur(v, lang): return f'€{v}' if lang == 'en' else f'{v} €'
+def L(tpl, lang): return tpl[LANGS.index(lang)]
 
 NAV = ['rooms', 'campus', 'paperwork', 'transport', 'choose', 'contact']
-NAVL = {'rooms': ('Rooms', 'Habitaciones'), 'campus': ('UC3M', 'UC3M'), 'paperwork': ('Paperwork', 'Trámites'),
-        'transport': ('Transport', 'Transporte'), 'choose': ('Leganés or Madrid', 'Leganés o Madrid'), 'contact': ('Contact', 'Contacto'),
-        'safe': ('Is Leganés safe?', '¿Es seguro Leganés?'), 'city': ('Living in Leganés', 'Vivir en Leganés'), 'home': ('Home', 'Inicio'),
-        'legal': ('Legal notice', 'Aviso legal'), 'privacy': ('Privacy', 'Privacidad'), 'cookies': ('Cookies', 'Cookies')}
+NAVL = {'rooms': ('Rooms', 'Habitaciones', 'Stanze'), 'campus': ('UC3M', 'UC3M', 'UC3M'), 'paperwork': ('Paperwork', 'Trámites', 'Pratiche'),
+        'transport': ('Transport', 'Transporte', 'Trasporti'), 'choose': ('Leganés or Madrid', 'Leganés o Madrid', 'Leganés o Madrid'), 'contact': ('Contact', 'Contacto', 'Contatti'),
+        'safe': ('Is Leganés safe?', '¿Es seguro Leganés?', 'Leganés è sicura?'), 'city': ('Living in Leganés', 'Vivir en Leganés', 'Vivere a Leganés'), 'home': ('Home', 'Inicio', 'Home'),
+        'legal': ('Legal notice', 'Aviso legal', 'Note legali'), 'privacy': ('Privacy', 'Privacidad', 'Privacy'), 'cookies': ('Cookies', 'Cookies', 'Cookie')}
 
 ORG = {"@type": "Organization", "@id": SITE['domain'] + '/#org', "name": SITE['name'], "url": SITE['domain'] + '/',
        "areaServed": {"@type": "City", "name": "Leganés"}}
@@ -103,7 +110,7 @@ def page(key, lang, title, desc, body, room=None, crumbs=None, faqs=None, schema
     if schema: graph += schema
     ld = json.dumps({"@context": "https://schema.org", "@graph": graph}, ensure_ascii=False).replace('</', '<\\/')
     robots = '<meta name="robots" content="noindex, follow">' if SITE['prelaunch'] else ''
-    nav = ''.join(f'<a href="{url(k,lang)}"{" class=on" if k==key else ""}>{NAVL[k][LANGS.index(lang)]}</a>' for k in NAV)
+    nav = ''.join(f'<a href="{url(k,lang)}"{" class=on" if k==key else ""}>{L(NAVL[k],lang)}</a>' for k in NAV)
     sw = ''.join(f'<a href="{alts[l]}" hreflang="{l}" lang="{l}"{" aria-current=page" if l==lang else ""}>{l.upper()}</a>' for l in LANGS)
     bc = ''
     if crumbs and len(crumbs) > 1:
@@ -113,8 +120,8 @@ def page(key, lang, title, desc, body, room=None, crumbs=None, faqs=None, schema
         body = f'<div class="band ph"><div class="wrap">{bc}<h1>{h1}</h1><p class="answer">{lead}</p><p class="updated">{T(lang,"Last checked","Revisado")}: {fmt_date(SITE["updated"],lang)}</p></div></div>' + body
     foot = f'''<footer class="band"><div class="wrap grid">
 <div><p class="logo" style="margin:0 0 8px"><i>C5</i>{e(SITE["name"])}</p><p>{T(lang,"Practical guide for international students at UC3M Leganés, and rooms let directly by their owners. Not affiliated with UC3M.","Guía práctica para estudiantes internacionales de la UC3M Leganés y habitaciones alquiladas directamente por sus propietarios. Sin vinculación con la UC3M.")}</p></div>
-<div>{''.join(f'<a href="{url(k,lang)}">{NAVL[k][LANGS.index(lang)]}</a>' for k in ['rooms','choose','safe','city','campus','paperwork','transport'])}</div>
-<div>{''.join(f'<a href="{url(k,lang)}">{NAVL[k][LANGS.index(lang)]}</a>' for k in ['contact','legal','privacy','cookies'])}<p class="src" style="color:inherit;opacity:.8">{T(lang,"Information checked","Información revisada")}: {fmt_date(SITE["updated"],lang)}</p></div>
+<div>{''.join(f'<a href="{url(k,lang)}">{L(NAVL[k],lang)}</a>' for k in ['rooms','choose','safe','city','campus','paperwork','transport'])}</div>
+<div>{''.join(f'<a href="{url(k,lang)}">{L(NAVL[k],lang)}</a>' for k in ['contact','legal','privacy','cookies'])}<p class="src" style="color:inherit;opacity:.8">{T(lang,"Information checked","Información revisada")}: {fmt_date(SITE["updated"],lang)}</p></div>
 </div></footer>'''
     doc = f'''<!DOCTYPE html>
 <html lang="{lang}">
@@ -125,7 +132,7 @@ def page(key, lang, title, desc, body, room=None, crumbs=None, faqs=None, schema
 <meta name="description" content="{e(desc)}">
 {robots}<link rel="canonical" href="{absu(path)}">
 {head_alt}
-<meta property="og:title" content="{e(title)}"><meta property="og:description" content="{e(desc)}"><meta property="og:url" content="{absu(path)}"><meta property="og:type" content="website"><meta property="og:locale" content="{T(lang,'en_GB','es_ES')}">
+<meta property="og:title" content="{e(title)}"><meta property="og:description" content="{e(desc)}"><meta property="og:url" content="{absu(path)}"><meta property="og:type" content="website"><meta property="og:locale" content="{L(('en_GB','es_ES','it_IT'),lang)}">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,500..800&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/site.css">
 <script type="application/ld+json">{ld}</script>
@@ -163,17 +170,18 @@ def room_svg(r):
 def room_title(r, lang):
     f = FLATS[r['flat']]
     return T(lang, f"Room {r['id'].upper()}, {f['en'].split(' · ')[1]}, {f['walk']} min walk to UC3M Leganés",
-             f"Habitación {r['id'].upper()}, {f['es'].split(' · ')[1]}, a {f['walk']} min a pie de la UC3M Leganés")
+             f"Habitación {r['id'].upper()}, {f['es'].split(' · ')[1]}, a {f['walk']} min a pie de la UC3M Leganés",
+             f"Stanza {r['id'].upper()}, {f['it'].split(' · ')[1]}, a {f['walk']} min a piedi dalla UC3M Leganés")
 
 def bills_txt(r, lang):
-    return T(lang, 'Bills included', 'Gastos incluidos') if not r['bills'] else T(lang, f'+ €{r["bills"]} fixed bills', f'+ {r["bills"]} € de gastos fijos')
+    return T(lang, 'Bills included', 'Gastos incluidos') if not r['bills'] else T(lang, f'+ €{r["bills"]} fixed bills', f'+ {r["bills"]} € de gastos fijos', f'+ {r["bills"]} € di spese fisse')
 
 def specs(r, lang):
     f = FLATS[r['flat']]
     rows = [(T(lang,'Campus','Campus'), f"{f['walk']} min {T(lang,'walk','a pie')}"), (T(lang,'Station','Estación'), f"{f['stMin']} min · {f['st']}"),
             (T(lang,'Size','Tamaño'), f"{r['m2']} m²"), (T(lang,'Bed','Cama'), f"{r['bed']} cm"),
             (T(lang,'Bathroom','Baño'), T(lang,'private','privado') if r['bath'] else T(lang,'shared','compartido')),
-            (T(lang,'Flatmates','Compañeros'), str(r['mates'])), (T(lang,'Window','Ventana'), W[r['win']][LANGS.index(lang)]),
+            (T(lang,'Flatmates','Compañeros'), str(r['mates'])), (T(lang,'Window','Ventana'), L(W[r['win']],lang)),
             (T(lang,'Available','Disponible'), fmt_date(r['frm'], lang)), (T(lang,'Minimum stay','Estancia mínima'), f"{r['min']} {T(lang,'months','meses')}")]
     return rows
 
@@ -218,7 +226,7 @@ HERO_SVG = open(os.path.join(HERE, 'hero.svg'), encoding='utf-8').read()
 
 def build_lang(lang):
     home = url('home', lang)
-    C = lambda *ks: [(NAVL['home'][LANGS.index(lang)], home)] + [(NAVL[k][LANGS.index(lang)], url(k, lang)) for k in ks]
+    C = lambda *ks: [(NAVL['home'][LANGS.index(lang)], home)] + [(L(NAVL[k],lang), url(k, lang)) for k in ks]
 
     # ---------- HOME ----------
     feat = ''.join(card(r, lang) for r in ROOMS[:3])
@@ -303,10 +311,12 @@ def build_lang(lang):
                "offers": offer}
         page('rooms', lang, title + ' · ' + eur(r['price'],lang), T(lang,
              f"{r['m2']} m² room in {f['en'].split(' · ')[1]}, {f['walk']} min walk to UC3M Leganés, €{r['price']}/month, {bills_txt(r,lang).lower()}. Available from {fmt_date(r['frm'],lang)}.",
-             f"Habitación de {r['m2']} m² en {f['es'].split(' · ')[1]}, a {f['walk']} min a pie de la UC3M Leganés, {r['price']} €/mes, {bills_txt(r,lang).lower()}. Disponible desde {fmt_date(r['frm'],lang)}."),
+             f"Habitación de {r['m2']} m² en {f['es'].split(' · ')[1]}, a {f['walk']} min a pie de la UC3M Leganés, {r['price']} €/mes, {bills_txt(r,lang).lower()}. Disponible desde {fmt_date(r['frm'],lang)}.",
+             f"Stanza di {r['m2']} m² a {f['it'].split(' · ')[1]}, a {f['walk']} min a piedi dalla UC3M Leganés, {r['price']} €/mese, {bills_txt(r,lang).lower()}. Disponibile dal {fmt_date(r['frm'],lang)}."),
              body, room=r['id'], crumbs=C('rooms') + [(r['id'].upper(), url('rooms', lang, r['id']))], schema=[acc],
              h1band=(e(title), T(lang, f"{f['walk']} minutes on foot to campus and {f['stMin']} to {f['st']}. {r['mates']} flatmates.",
-                                   f"{f['walk']} minutos a pie al campus y {f['stMin']} a {f['st']}. {r['mates']} compañeros de piso.")))
+                                   f"{f['walk']} minutos a pie al campus y {f['stMin']} a {f['st']}. {r['mates']} compañeros de piso.",
+                                   f"{f['walk']} minuti a piedi dal campus e {f['stMin']} da {f['st']}. {r['mates']} coinquilini.")))
 
     # ---------- LEGANÉS OR MADRID ----------
     body = f'''<div class="band"><div class="wrap">
@@ -512,11 +522,11 @@ def build():
     D = SITE['domain']
     # Raíz: idioma por navegador, enlace visible
     open(os.path.join(OUT, 'index.html'), 'w', encoding='utf-8').write(f'''<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{SITE["name"]}</title>
-<link rel="canonical" href="{D}/en/">{'<meta name="robots" content="noindex, follow">' if SITE['prelaunch'] else ''}<link rel="alternate" hreflang="en" href="{D}/en/"><link rel="alternate" hreflang="es" href="{D}/es/"><link rel="alternate" hreflang="x-default" href="{D}/en/">
-<script>location.replace((navigator.language||'').toLowerCase().startsWith('es')?'/es/':'/en/')</script></head>
-<body style="font-family:sans-serif;padding:24px"><p><a href="/en/">English</a> · <a href="/es/">Español</a></p></body></html>''')
+<link rel="canonical" href="{D}/en/">{'<meta name="robots" content="noindex, follow">' if SITE['prelaunch'] else ''}<link rel="alternate" hreflang="en" href="{D}/en/"><link rel="alternate" hreflang="es" href="{D}/es/"><link rel="alternate" hreflang="it" href="{D}/it/"><link rel="alternate" hreflang="x-default" href="{D}/en/">
+<script>{{const l=(navigator.language||'').toLowerCase();location.replace(l.startsWith('es')?'/es/':l.startsWith('it')?'/it/':'/en/')}}</script></head>
+<body style="font-family:sans-serif;padding:24px"><p><a href="/en/">English</a> · <a href="/es/">Español</a> · <a href="/it/">Italiano</a></p></body></html>''')
     open(os.path.join(OUT, '404.html'), 'w', encoding='utf-8').write(f'''<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Not found</title><meta name="robots" content="noindex"><link rel="stylesheet" href="/assets/site.css"></head>
-<body><div class="band"><div class="wrap"><h1>Page not found · Página no encontrada</h1><p><a class="btn red" href="/en/">English</a> <a class="btn ink" href="/es/">Español</a></p></div></div></body></html>''')
+<body><div class="band"><div class="wrap"><h1>Page not found · Página no encontrada · Pagina non trovata</h1><p><a class="btn red" href="/en/">English</a> <a class="btn ink" href="/es/">Español</a> <a class="btn ink" href="/it/">Italiano</a></p></div></div></body></html>''')
     open(os.path.join(OUT, 'robots.txt'), 'w').write(f'''User-agent: *
 Allow: /
 
@@ -555,6 +565,9 @@ Sitemap: {D}/sitemap.xml
     lines += ['', '## Rooms', f'- [Student rooms near UC3M Leganés]({D}{url("rooms","en")})', '', '## Español']
     for k in ['rooms', 'choose', 'safe', 'campus', 'paperwork', 'transport', 'city']:
         lines.append(f'- [{NAVL[k][1]}]({D}{url(k,"es")})')
+    lines += ['', '## Italiano']
+    for k in ['rooms', 'choose', 'safe', 'campus', 'paperwork', 'transport', 'city']:
+        lines.append(f'- [{NAVL[k][2]}]({D}{url(k,"it")})')
     open(os.path.join(OUT, 'llms.txt'), 'w', encoding='utf-8').write('\n'.join(lines) + '\n')
     open(os.path.join(OUT, 'CNAME'), 'w').write(SITE['domain'].replace('https://', '') + '\n')
     open(os.path.join(OUT, '.nojekyll'), 'w').write('')
