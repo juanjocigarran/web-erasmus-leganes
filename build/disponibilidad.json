@@ -1,0 +1,9 @@
+{
+  "_instrucciones": "Periodos OCUPADOS de cada habitación (fechas AAAA-MM-DD, ambas incluidas). Sin periodos = libre. Tras editar: python3 build/build.py y subir docs/.",
+  "a1": [{"desde": "2026-09-01", "hasta": "2027-01-19"}],
+  "a2": [{"desde": "2026-09-01", "hasta": "2027-01-19"}],
+  "a3": [{"desde": "2026-09-01", "hasta": "2027-08-31"}],
+  "b1": [{"desde": "2026-09-01", "hasta": "2027-01-19"}],
+  "b2": [{"desde": "2026-09-01", "hasta": "2027-06-30"}],
+  "c1": [{"desde": "2026-09-01", "hasta": "2027-06-30"}, {"desde": "2027-09-01", "hasta": "2028-01-31"}]
+}

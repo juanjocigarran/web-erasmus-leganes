@@ -17,11 +17,20 @@ SITE = {
     # Mientras las habitaciones sean de muestra y falten los datos legales, no indexar.
     'prelaunch': False,
 }
-CONTACT = {  # MUESTRA: sustituir por los reales
-    'whatsapp': '34600000000',
-    'whatsapp_label': '+34 600 000 000',
-    'email': 'rooms@example.com',
-    'sample': True,
+CONTACT = {
+    'whatsapp': None,              # móvil con WhatsApp en formato 34XXXXXXXXX; None = sin botón de WhatsApp
+    'whatsapp_label': '',
+    'phone': '+34913558515',
+    'phone_label': '+34 913 558 515',
+    'email': 'info@cigarran.com',
+    'sample': False,
+}
+TITULAR = {  # aviso legal y privacidad (LSSI art. 10; RGPD art. 13)
+    'name': 'Juan José Cigarrán Magán',
+    'nif': '52122431S',
+    'address': 'C/ Vallehermoso, 15, principal, 28015 Madrid',
+    'email': 'info@cigarran.com',
+    'phone': '+34 913 558 515',
 }
 OWNERS = {'fam': {'en': 'Family-run, let directly by the owners', 'es': 'Gestión familiar, alquiler directo de los propietarios', 'it': 'Gestione familiare, affitto diretto dai proprietari'}}
 FLATS = {
@@ -29,16 +38,34 @@ FLATS = {
     'B': {'en': 'Flat B · Zarzaquemada', 'es': 'Piso B · Zarzaquemada', 'it': 'Appartamento B · Zarzaquemada', 'walk': 18, 'st': 'Zarzaquemada (C-5)', 'stMin': 4, 'hue': '#7fb3d5'},
     'C': {'en': 'Flat C · San Nicasio', 'es': 'Piso C · San Nicasio', 'it': 'Appartamento C · San Nicasio', 'walk': 14, 'st': 'San Nicasio (L12)', 'stMin': 3, 'hue': '#9bc59d'},
 }
+from datetime import timedelta
+AVAIL = {k: v for k, v in json.load(open(os.path.join(HERE, 'disponibilidad.json'), encoding='utf-8')).items() if not k.startswith('_')}
+TODAY = date.fromisoformat(SITE['updated'])
+def _busy(rid):
+    return sorted((date.fromisoformat(p['desde']), date.fromisoformat(p['hasta'])) for p in AVAIL.get(rid, []))
+def free_from(rid):
+    d = TODAY
+    for a, b in _busy(rid):
+        if a <= d <= b: d = b + timedelta(days=1)
+    return d
+def busy_until(rid):
+    f = free_from(rid)
+    return None if f <= TODAY else f - timedelta(days=1)
+def next_busy(rid):
+    f = free_from(rid)
+    nx = [a for a, b in _busy(rid) if a > f]
+    return min(nx) if nx else None
 W = {'street': ('Street window', 'Ventana a la calle', 'Finestra su strada'), 'court': ('Courtyard window', 'Ventana a patio', 'Finestra su cortile'), 'balcony': ('Balcony', 'Balcón', 'Balcone')}
 ROOMS = [  # MUESTRA
-    dict(id='a1', flat='A', owner='fam', price=420, bills=0, m2=12, bed=135, bath=False, mates=4, win='street', frm='2027-01-20', min=5),
-    dict(id='a2', flat='A', owner='fam', price=380, bills=0, m2=10, bed=90, bath=False, mates=4, win='court', frm='2027-01-20', min=5),
-    dict(id='a3', flat='A', owner='fam', price=490, bills=0, m2=15, bed=135, bath=True, mates=4, win='balcony', frm='2027-09-01', min=9),
-    dict(id='b1', flat='B', owner='fam', price=390, bills=40, m2=11, bed=135, bath=False, mates=3, win='street', frm='2027-01-20', min=5),
-    dict(id='b2', flat='B', owner='fam', price=430, bills=40, m2=13, bed=135, bath=False, mates=3, win='balcony', frm='2027-09-01', min=5),
-    dict(id='c1', flat='C', owner='fam', price=400, bills=0, m2=12, bed=105, bath=False, mates=3, win='street', frm='2027-09-01', min=5),
+    dict(id='a1', flat='A', owner='fam', price=420, bills=0, m2=12, bed=135, bath=False, mates=4, win='street', min=5),
+    dict(id='a2', flat='A', owner='fam', price=380, bills=0, m2=10, bed=90, bath=False, mates=4, win='court', min=5),
+    dict(id='a3', flat='A', owner='fam', price=490, bills=0, m2=15, bed=135, bath=True, mates=4, win='balcony', min=9),
+    dict(id='b1', flat='B', owner='fam', price=390, bills=40, m2=11, bed=135, bath=False, mates=3, win='street', min=5),
+    dict(id='b2', flat='B', owner='fam', price=430, bills=40, m2=13, bed=135, bath=False, mates=3, win='balcony', min=5),
+    dict(id='c1', flat='C', owner='fam', price=400, bills=0, m2=12, bed=105, bath=False, mates=3, win='street', min=5),
 ]
 SAMPLE_ROOMS = True
+for _r in ROOMS: _r['frm'] = free_from(_r['id']).isoformat()
 
 # Rutas por clave de página
 SLUGS = {
@@ -191,7 +218,7 @@ def card(r, lang):
     tag = '<span class="tag sample">SAMPLE</span>' if SAMPLE_ROOMS else ''
     return (f'<article class="room" data-price="{r["price"]}" data-flat="{r["flat"]}" data-bills="{r["bills"]}" data-bath="{int(r["bath"])}">'
             f'<div class="pic">{room_svg(r)}{tag}</div><div class="body">'
-            f'<div class="price">{eur(r["price"],lang)}<small> / {T(lang,"month","mes")}</small></div><div><b>{bills_txt(r,lang)}</b></div>'
+            f'<div class="price">{eur(r["price"],lang)}<small> / {T(lang,"month","mes")}</small></div><div><b>{bills_txt(r,lang)}</b></div><div class="avail">{avail_text(r,lang)}</div>'
             f'<h3 style="margin:0"><a href="{url("rooms",lang,r["id"])}">{e(f[lang])} · {r["id"].upper()}</a></h3>'
             '<div class="specs">' + ''.join(f'<div><span>{k}</span> {v}</div>' for k, v in sp[:2] + sp[3:9:1] if k) + '</div>'
             f'<a class="btn ink" href="{url("rooms",lang,r["id"])}">{T(lang,"See room","Ver habitación")}</a></div></article>')
@@ -207,9 +234,41 @@ def wa_link(lang, room=None):
 
 def contact_box(lang, room=None):
     s = ' <span class="tag sample">SAMPLE</span>' if CONTACT['sample'] else ''
-    return (f'<div class="acts"><a class="btn wa" href="{wa_link(lang,room)}">WhatsApp</a>'
-            f'<a class="btn ink" href="mailto:{CONTACT["email"]}">{T(lang,"Email us","Escríbenos")}</a></div>'
-            f'<p class="src">WhatsApp {CONTACT["whatsapp_label"]} · {CONTACT["email"]}{s}</p>')
+    subj = T(lang, 'Room enquiry', 'Consulta habitación', 'Richiesta stanza') + (f' {room.upper()}' if room else '')
+    from urllib.parse import quote
+    wa = f'<a class="btn wa" href="{wa_link(lang,room)}">WhatsApp</a>' if CONTACT['whatsapp'] else ''
+    info = ' · '.join(x for x in [f'WhatsApp {CONTACT["whatsapp_label"]}' if CONTACT['whatsapp'] else '', f'<a href="tel:{CONTACT["phone"]}">{CONTACT["phone_label"]}</a>', f'<a href="mailto:{CONTACT["email"]}">{CONTACT["email"]}</a>'] if x)
+    return (f'<div class="acts">{wa}<a class="btn ink" href="mailto:{CONTACT["email"]}?subject={quote(subj)}">{T(lang,"Email us","Escríbenos")}</a>'
+            f'<a class="btn line" href="tel:{CONTACT["phone"]}">{T(lang,"Call","Llamar","Chiama")}</a></div>'
+            f'<p class="src">{info}{s}</p>')
+
+MON = {'en': 'JFMAMJJASOND', 'es': 'EFMAMJJASOND', 'it': 'GFMAMGLASOND'}
+def avail_text(r, lang):
+    bu, ff, nb = busy_until(r['id']), free_from(r['id']), next_busy(r['id'])
+    t = (T(lang, f'Occupied until {fmt_date(bu.isoformat(),"en")}. Free from {fmt_date(ff.isoformat(),"en")}', f'Ocupada hasta el {fmt_date(bu.isoformat(),"es")}. Libre desde el {fmt_date(ff.isoformat(),"es")}',
+           f'Occupata fino al {fmt_date(bu.isoformat(),"it")}. Libera dal {fmt_date(ff.isoformat(),"it")}') if bu else
+         T(lang, 'Free now', 'Libre ya', 'Libera da subito'))
+    if nb:
+        u = (nb - timedelta(days=1)).isoformat()
+        t += T(lang, f' until {fmt_date(u,"en")}', f' hasta el {fmt_date(u,"es")}', f' fino al {fmt_date(u,"it")}')
+    return t + '.'
+
+def avail_cal(r, lang, months=18):
+    busy = _busy(r['id']); y, m = TODAY.year, TODAY.month; cells = []; yr = None
+    for k in range(months):
+        mm, yy = (m - 1 + k) % 12 + 1, y + (m - 1 + k) // 12
+        first = date(yy, mm, 1); last = (date(yy + (mm == 12), mm % 12 + 1, 1) - timedelta(days=1))
+        if yy == TODAY.year and mm == TODAY.month: first = TODAY
+        days = (last - first).days + 1
+        occ = sum(1 for d in range(days) if any(a <= first + timedelta(days=d) <= b for a, b in busy))
+        st = 'busy' if occ == days else 'free' if occ == 0 else 'part'
+        lab = L(('Occupied', 'Ocupada', 'Occupata'), lang) if st == 'busy' else L(('Free', 'Libre', 'Libera'), lang) if st == 'free' else L(('Partly free', 'Libre parte del mes', 'Libera in parte'), lang)
+        yl = f'<b class="yr">{yy}</b>' if yy != yr else ''; yr = yy
+        cells.append(f'<li class="{st}" title="{lab}">{yl}<span>{MON[lang][mm-1]}</span><i class="vh">{mm}/{yy}: {lab}</i></li>')
+    leg = (f'<p class="leg"><span class="k free"></span>{L(("Free","Libre","Libera"),lang)} <span class="k part"></span>{L(("Partly","Parcial","In parte"),lang)} '
+           f'<span class="k busy"></span>{L(("Occupied","Ocupada","Occupata"),lang)}</p>')
+    return (f'<div class="cal"><h3>{T(lang,"Availability","Disponibilidad","Disponibilità")}</h3><p class="answer" style="font-size:1rem">{avail_text(r, lang)}</p>'
+            f'<ol class="months">{"".join(cells)}</ol>{leg}</div>')
 
 PRICE_BARS = [('Room in Leganés', 'Habitación en Leganés', 350, 550, 1), ('Room in Madrid (median)', 'Habitación en Madrid (mediana)', 550, 600, 0),
               ('UC3M hall, Leganés, full board', 'Colegio Mayor UC3M Leganés, pensión completa', 872, 1075, 0)]
@@ -320,7 +379,7 @@ def build_lang(lang):
 <label class="chk" for="fBath"><input type="checkbox" id="fBath">{T(lang,"Private bathroom","Baño privado")}</label></div>
 <div class="rooms" id="list">{''.join(card(r, lang) for r in ROOMS)}</div>
 <div class="cols" style="margin-top:40px"><div class="panel"><h2 style="font-size:26px">{T(lang,"How booking works","Cómo se reserva")}</h2><div class="tl">
-<div><b>{T(lang,"1. Message us","1. Escríbenos")}</b>{T(lang,"Send your dates and the room you like by WhatsApp or email.","Envía tus fechas y la habitación que te interesa por WhatsApp o correo.")}</div>
+<div><b>{T(lang,"1. Message us","1. Escríbenos")}</b>{T(lang,"Send your dates and the room you like by email or phone.","Envía tus fechas y la habitación que te interesa por correo o teléfono.","Inviaci le tue date e la stanza che ti interessa per email o telefono.")}</div>
 <div><b>{T(lang,"2. Live video call","2. Videollamada")}</b>{T(lang,"We show you the room and flat in real time.","Te enseñamos la habitación y el piso en directo.")}</div>
 <div><b>{T(lang,"3. Contract","3. Contrato")}</b>{T(lang,"A seasonal contract for your study period, with your UC3M admission letter.","Contrato de temporada por tu periodo de estudios, con tu carta de admisión de la UC3M.")}</div>
 <div><b>{T(lang,"4. Move in","4. Entrada")}</b>{T(lang,"Deposit as set by law and an inventory with photos.","Fianza según la ley e inventario con fotos.")}</div></div></div>
@@ -355,7 +414,7 @@ def build_lang(lang):
               f'<tr><th>{T(lang,"Rent","Renta")}</th><td>{eur(r["price"],lang)} / {T(lang,"month","mes")} · {bills_txt(r,lang)}</td></tr>' + \
               f'<tr><th>{T(lang,"Owner","Propietario")}</th><td>{OWNERS[r["owner"]][lang]}</td></tr></tbody></table></div>'
         body = f'''<div class="band"><div class="wrap cols"><div><div class="gallery"><div class="pic">{room_svg(r)}</div></div>{interiors_soon(lang)}{sample_note(lang)}<div class="mini">{area_gallery(lang, 3, heading=False)}</div></div>
-<div><div class="price">{eur(r["price"],lang)}<small> / {T(lang,"month","mes")}</small></div><p><b>{bills_txt(r,lang)}</b></p>{tbl}
+<div><div class="price">{eur(r["price"],lang)}<small> / {T(lang,"month","mes")}</small></div><p><b>{bills_txt(r,lang)}</b></p>{tbl}{avail_cal(r, lang)}
 <h2 style="font-size:24px;margin-top:20px">{T(lang,"Ask about this room","Pregunta por esta habitación")}</h2>{contact_box(lang, r["id"])}</div></div></div>'''
         title = room_title(r, lang)
         offer = {"@type": "Offer", "price": r['price'], "priceCurrency": "EUR", "availabilityStarts": r['frm'],
@@ -545,25 +604,25 @@ def build_lang(lang):
 <p class="note">{T(lang,"Never pay a reservation before a live video call with us.","No pagues ninguna reserva antes de una videollamada en directo con nosotros.")}</p></div>
 <div class="panel"><h2 style="font-size:24px">{T(lang,"Your data","Tus datos")}</h2><p>{T(lang,"We use what you send us only to answer your enquiry. See the","Usamos lo que nos envías solo para responder a tu consulta. Consulta la")} <a href="{url('privacy',lang)}">{T(lang,"privacy policy","política de privacidad")}</a>.</p></div></div></div>'''
     page('contact', lang, T(lang, 'Contact: ask about a student room in Leganés', 'Contacto: pregunta por una habitación en Leganés'),
-         T(lang, 'Ask about rooms near UC3M Leganés by WhatsApp or email. Video call before any reservation.', 'Pregunta por habitaciones cerca de la UC3M Leganés por WhatsApp o correo. Videollamada antes de reservar.'),
-         body, crumbs=C('contact'), h1band=(T(lang,'Ask about a room','Pregunta por una habitación'), T(lang,'Write to us by WhatsApp or email and we will reply with availability and a time for a video call.','Escríbenos por WhatsApp o correo y te responderemos con disponibilidad y una hora para la videollamada.')))
+         T(lang, 'Ask about rooms near UC3M Leganés by email or phone. Video call before any reservation.', 'Pregunta por habitaciones cerca de la UC3M Leganés por correo o teléfono. Videollamada antes de reservar.', 'Chiedi informazioni sulle stanze vicino alla UC3M Leganés per email o telefono. Videochiamata prima di prenotare.'),
+         body, crumbs=C('contact'), h1band=(T(lang,'Ask about a room','Pregunta por una habitación'), T(lang,'Write to us or call and we will reply with availability and a time for a video call.','Escríbenos o llámanos y te responderemos con disponibilidad y una hora para la videollamada.', 'Scrivici o chiamaci e ti risponderemo con la disponibilità e un orario per la videochiamata.')))
 
     # ---------- LEGAL ----------
     pend = f'<span class="pend" style="background:var(--ochre2);padding:1px 6px;border-radius:4px">{T(lang,"pending","pendiente")}</span>'
-    body = f'''<div class="band legal"><div class="wrap"><p class="note">{T(lang,"Template under Spanish law (LSSI, Ley 34/2002, art. 10). Highlighted fields are pending.","Plantilla conforme a la LSSI (Ley 34/2002, art. 10). Los campos resaltados están pendientes.")}</p>
-<h2>{T(lang,"Website owner","Titular")}</h2><p>{T(lang,"Name","Nombre")}: {pend} · NIF: {pend} · {T(lang,"Address","Domicilio")}: {pend} · Email: {pend}</p>
+    body = f'''<div class="band legal"><div class="wrap"><h2>{T(lang,"Website owner","Titular")}</h2><p>{T(lang,"In compliance with article 10 of Spanish Law 34/2002 (LSSI), the owner of this website is","En cumplimiento del artículo 10 de la Ley 34/2002 (LSSI), el titular de este sitio web es","Ai sensi dell’articolo 10 della legge spagnola 34/2002 (LSSI), il titolare di questo sito è")}:</p>
+<p>{TITULAR["name"]} · NIF {TITULAR["nif"]}<br>{T(lang,"Address","Domicilio","Indirizzo")}: {TITULAR["address"]}<br>Email: <a href="mailto:{TITULAR["email"]}">{TITULAR["email"]}</a> · {T(lang,"Phone","Teléfono","Telefono")}: {TITULAR["phone"]}</p>
 <h2>{T(lang,"Purpose","Objeto")}</h2><p>{T(lang,"Information for international students at UC3M Leganés and advertising of rooms owned by the site's owners. General information is given in good faith from the public sources cited; check official sources before acting on it.","Información para estudiantes internacionales de la UC3M Leganés y publicidad de habitaciones propiedad de los titulares. La información general se ofrece de buena fe a partir de las fuentes públicas citadas; compruébala en las fuentes oficiales antes de actuar.")}</p>
 <h2>{T(lang,"Intellectual property and links","Propiedad intelectual y enlaces")}</h2><p>{T(lang,"Texts, photos and design belong to the owner unless stated. The site is not affiliated with Universidad Carlos III de Madrid. Links to third-party sites are for information only.","Textos, fotos y diseño pertenecen al titular salvo indicación. El sitio no está vinculado a la Universidad Carlos III de Madrid. Los enlaces a terceros son meramente informativos.")}</p>
 <h2>{T(lang,"Law and jurisdiction","Ley y jurisdicción")}</h2><p>{T(lang,"Spanish law. Consumers may go to the courts of their domicile.","Legislación española. Los consumidores pueden acudir a los tribunales de su domicilio.")}</p></div></div>'''
     page('legal', lang, T(lang,'Legal notice','Aviso legal') + ' | ' + SITE['name'], T(lang,'Legal notice of the website.','Aviso legal del sitio web.'), body, crumbs=C('legal'), h1band=(T(lang,'Legal notice','Aviso legal'), ''))
-    rows = [(T(lang,'Controller','Responsable'), f'{pend} · NIF {pend}'),
-            (T(lang,'Purpose','Finalidad'), T(lang,'Answer accommodation enquiries received by WhatsApp or email, arrange video calls and, where appropriate, prepare the rental contract.','Atender las consultas de alojamiento recibidas por WhatsApp o correo, concertar videollamadas y, en su caso, preparar el contrato de arrendamiento.')),
+    rows = [(T(lang,'Controller','Responsable'), f'{TITULAR["name"]} · NIF {TITULAR["nif"]} · {TITULAR["address"]} · <a href="mailto:{TITULAR["email"]}">{TITULAR["email"]}</a>'),
+            (T(lang,'Purpose','Finalidad'), T(lang,'Answer accommodation enquiries received by email, phone or WhatsApp, arrange video calls and, where appropriate, prepare the rental contract.','Atender las consultas de alojamiento recibidas por correo, teléfono o WhatsApp, concertar videollamadas y, en su caso, preparar el contrato de arrendamiento.','Rispondere alle richieste di alloggio ricevute per email, telefono o WhatsApp, fissare videochiamate e, se del caso, preparare il contratto di locazione.')),
             (T(lang,'Legal basis','Base jurídica'), T(lang,'Steps prior to a contract at your request (art. 6.1.b GDPR) and legitimate interest in answering your message (art. 6.1.f).','Medidas precontractuales a petición tuya (art. 6.1.b RGPD) e interés legítimo en responder a tu mensaje (art. 6.1.f).')),
             (T(lang,'Retention','Conservación'), T(lang,'Enquiries without a contract: up to 12 months. Tenants: for the contract and the legal limitation periods.','Consultas sin contrato: hasta 12 meses. Inquilinos: durante el contrato y los plazos legales de prescripción.')),
-            (T(lang,'Recipients','Destinatarios'), T(lang,'No transfers except legal obligations. WhatsApp (Meta) and the email provider process messages under their own terms: ','No se ceden datos salvo obligación legal. WhatsApp (Meta) y el proveedor de correo tratan los mensajes según sus condiciones: ') + pend),
+            (T(lang,'Recipients','Destinatarios'), T(lang,'No transfers except legal obligations. The email provider (Google) and, if you use it, WhatsApp (Meta) process messages as processors or under their own terms, which may involve transfers to the United States covered by the EU-US Data Privacy Framework.','No se ceden datos salvo obligación legal. El proveedor de correo (Google) y, si lo usas, WhatsApp (Meta) tratan los mensajes como encargados o según sus condiciones, lo que puede suponer transferencias a Estados Unidos amparadas por el Marco de Privacidad de Datos UE-EE. UU.')),
             (T(lang,'Website','Sitio web'), T(lang,'Hosted on GitHub Pages, which may log visitors\' IP addresses for security.','Alojado en GitHub Pages, que puede registrar la IP de los visitantes por seguridad.')),
             (T(lang,'Rights','Derechos'), T(lang,'Access, rectification, erasure, objection, restriction and portability by email to the controller. You may complain to the Agencia Española de Protección de Datos (aepd.es).','Acceso, rectificación, supresión, oposición, limitación y portabilidad por correo al responsable. Puedes reclamar ante la Agencia Española de Protección de Datos (aepd.es).'))]
-    body = '<div class="band legal"><div class="wrap"><p class="note">' + T(lang,'Template under the GDPR and LOPDGDD. Highlighted fields are pending.','Plantilla conforme al RGPD y la LOPDGDD. Los campos resaltados están pendientes.') + '</p><div class="scroll"><table><tbody>' + ''.join(f'<tr><th>{a}</th><td>{b}</td></tr>' for a, b in rows) + '</tbody></table></div></div></div>'
+    body = '<div class="band legal"><div class="wrap"><div class="scroll"><table><tbody>' + ''.join(f'<tr><th>{a}</th><td>{b}</td></tr>' for a, b in rows) + '</tbody></table></div></div></div>'
     page('privacy', lang, T(lang,'Privacy policy','Política de privacidad') + ' | ' + SITE['name'], T(lang,'How we handle your data.','Cómo tratamos tus datos.'), body, crumbs=C('privacy'), h1band=(T(lang,'Privacy policy','Política de privacidad'), ''))
     body = '<div class="band legal"><div class="wrap"><p>' + T(lang,'This website does not use cookies or store anything in your browser, and it has no analytics or advertising tools, so no consent banner is needed (LSSI art. 22.2). Fonts are loaded from Google Fonts, which receives your IP address to deliver them. If analytics are added later, they will only load after you accept them.','Este sitio no usa cookies ni guarda nada en tu navegador, y no tiene herramientas de analítica ni publicidad, por lo que no necesita aviso de consentimiento (art. 22.2 LSSI). Las fuentes se cargan desde Google Fonts, que recibe tu dirección IP para servirlas. Si se añadiera analítica, solo se cargaría tras aceptarla.') + '</p></div></div>'
     page('cookies', lang, T(lang,'Cookie policy','Política de cookies') + ' | ' + SITE['name'], T(lang,'This site uses no cookies.','Este sitio no usa cookies.'), body, crumbs=C('cookies'), h1band=(T(lang,'Cookie policy','Política de cookies'), ''))
