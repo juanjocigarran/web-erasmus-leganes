@@ -5,7 +5,7 @@ Web estática multipágina (EN/ES) para estudiantes de la UC3M Leganés.
 - Fuente: `build/build.py` (datos de habitaciones, contacto y textos).
 - Generar: `python3 build/build.py` → escribe `docs/`.
 - Publicación: GitHub Pages desde la rama `main`, carpeta `/docs`.
-- `SITE['prelaunch'] = True` añade `noindex` mientras las habitaciones sean de muestra.
+- Habitaciones reales desde el 08/12/2026 (15, en `ROOMS`; fotos en `build/img`, prefijos r88, s37, al2, rt22). `SITE['prelaunch'] = True` añade `noindex` a todo el sitio.
 
 ## Disponibilidad de habitaciones
 Edita `build/disponibilidad.json`: para cada habitación, la lista de periodos ocupados (`desde`/`hasta`, AAAA-MM-DD). La ficha muestra «Ocupada hasta… / Libre desde…» y un calendario de 18 meses. Después ejecuta `python3 build/build.py` y sube `docs/`.

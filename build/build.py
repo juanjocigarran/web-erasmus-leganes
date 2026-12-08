@@ -15,7 +15,7 @@ OUT = os.path.join(HERE, '..', 'docs')
 SITE = {
     'domain': 'https://tinbye.online',      # provisional
     'name': 'Erasmus Leganés',               # provisional
-    'updated': '2026-12-06',
+    'updated': '2026-12-08',
     # Mientras las habitaciones sean de muestra y falten los datos legales, no indexar.
     'prelaunch': False,
 }
@@ -35,10 +35,35 @@ TITULAR = {  # aviso legal y privacidad (LSSI art. 10; RGPD art. 13)
     'phone': '+34 913 558 515',
 }
 OWNERS = {'fam': {'en': 'Family-run, let directly by the owners', 'es': 'Gestión familiar, alquiler directo de los propietarios', 'it': 'Gestione familiare, affitto diretto dai proprietari'}}
-FLATS = {
-    'A': {'en': 'Flat A · Centro', 'es': 'Piso A · Centro', 'it': 'Appartamento A · Centro', 'walk': 6, 'st': 'Leganés Central (C-5, L12)', 'stMin': 4, 'hue': '#e9b44c'},
-    'B': {'en': 'Flat B · Zarzaquemada', 'es': 'Piso B · Zarzaquemada', 'it': 'Appartamento B · Zarzaquemada', 'walk': 18, 'st': 'Zarzaquemada (C-5)', 'stMin': 4, 'hue': '#7fb3d5'},
-    'C': {'en': 'Flat C · San Nicasio', 'es': 'Piso C · San Nicasio', 'it': 'Appartamento C · San Nicasio', 'walk': 14, 'st': 'San Nicasio (L12)', 'stMin': 3, 'hue': '#9bc59d'},
+FLATS = {  # pisos reales (material de Rocío, 07/12/2026). walk/stMin: estimaciones (supuesto, 08/12/2026)
+    'RIO': {'en': 'Calle Rioja · Zarzaquemada', 'es': 'Calle Rioja · Zarzaquemada', 'it': 'Calle Rioja · Zarzaquemada', 'walk': 18, 'st': 'Julián Besteiro (MetroSur L12)', 'stMin': 5, 'hue': '#e9b44c',
+            'rooms': 5, 'inc': ('Internet included', 'Internet incluido', 'Internet incluso'),
+            'extra': ('electricity (about €35) and water (about €5) per person a month', 'luz (unos 35 €) y agua (unos 5 €) por persona y mes', 'luce (circa 35 €) e acqua (circa 5 €) a persona al mese'),
+            'common': ('Kitchen-dining room of 22.8 m² with breakfast bar, double kitchen (2 fridges, 2 hobs, 2 microwaves), washing machine and dryer, 2 bathrooms',
+                       'Cocina-comedor de 22,8 m² con barra, cocina doble (2 frigoríficos, 2 vitrocerámicas, 2 microondas), lavadora y secadora, 2 baños',
+                       'Cucina-sala da pranzo di 22,8 m² con bancone, cucina doppia (2 frigoriferi, 2 piani cottura, 2 microonde), lavatrice e asciugatrice, 2 bagni'),
+            'photos': ['r88-comedor', 'r88-cocina', 'r88-bano-1', 'r88-bano-2']},
+    'SAG': {'en': 'Calle Sagra · Zarzaquemada', 'es': 'Calle Sagra · Zarzaquemada', 'it': 'Calle Sagra · Zarzaquemada', 'walk': 18, 'st': 'Julián Besteiro (MetroSur L12)', 'stMin': 5, 'hue': '#7fb3d5',
+            'rooms': 4, 'inc': ('Water and internet included', 'Agua e internet incluidos', 'Acqua e internet inclusi'),
+            'extra': ('electricity (about €35 per person a month)', 'luz (unos 35 € por persona y mes)', 'luce (circa 35 € a persona al mese)'),
+            'common': ('Newly renovated flat: kitchen of 18.2 m² with breakfast bar, 11.5 m² courtyard, washing machine, 2 bathrooms',
+                       'Piso recién reformado: cocina de 18,2 m² con barra, patio de 11,5 m², lavadora, 2 baños',
+                       'Appartamento appena ristrutturato: cucina di 18,2 m² con bancone, cortile di 11,5 m², lavatrice, 2 bagni'),
+            'photos': ['s37-bano-1', 's37-bano-2']},
+    'ALC': {'en': 'Calle Alcudia · Zarzaquemada', 'es': 'Calle Alcudia · Zarzaquemada', 'it': 'Calle Alcudia · Zarzaquemada', 'walk': 18, 'st': 'Julián Besteiro (MetroSur L12)', 'stMin': 5, 'hue': '#c39bd3',
+            'rooms': 3, 'inc': ('Internet included', 'Internet incluido', 'Internet incluso'),
+            'extra': ('electricity and water', 'luz y agua', 'luce e acqua'),
+            'common': ('Living room with sofa, armchairs and TV, kitchen with oven and dishwasher, 2 bathrooms, courtyard of about 20 m² (room for bikes), air conditioning',
+                       'Salón con sofá, butacas y TV, cocina con horno y lavavajillas, 2 baños, patio de unos 20 m² (sitio para bicis), aire acondicionado',
+                       'Soggiorno con divano, poltrone e TV, cucina con forno e lavastoviglie, 2 bagni, cortile di circa 20 m² (posto per le bici), aria condizionata'),
+            'photos': ['al2-salon', 'al2-salon-2', 'al2-cocina', 'al2-cocina-2', 'al2-bano', 'al2-patio']},
+    'RTJ': {'en': 'Calle Río Tajo · San Nicasio', 'es': 'Calle Río Tajo · San Nicasio', 'it': 'Calle Río Tajo · San Nicasio', 'walk': 7, 'st': 'Leganés Central (C-5, L12)', 'stMin': 10, 'hue': '#9bc59d',
+            'rooms': 3, 'inc': ('Water and internet included', 'Agua e internet incluidos', 'Acqua e internet inclusi'),
+            'extra': ('electricity', 'luz', 'luce'),
+            'common': ('Living room with open kitchen and dishwasher, terrace along the front of the flat, 2 bathrooms',
+                       'Salón con cocina abierta y lavavajillas, terraza a lo largo de la fachada, 2 baños',
+                       'Soggiorno con cucina a vista e lavastoviglie, terrazza lungo la facciata, 2 bagni'),
+            'photos': ['rt22-salon', 'rt22-cocina', 'rt22-hab-a', 'rt22-hab-b', 'rt22-hab-c', 'rt22-bano']},
 }
 from datetime import timedelta
 AVAIL = {k: v for k, v in json.load(open(os.path.join(HERE, 'disponibilidad.json'), encoding='utf-8')).items() if not k.startswith('_')}
@@ -64,21 +89,38 @@ def next_busy(rid):
     f = free_from(rid)
     nx = [a for a, b in _busy(rid) if a > f]
     return min(nx) if nx else None
-W = {'street': ('Street window', 'Ventana a la calle', 'Finestra su strada'), 'court': ('Courtyard window', 'Ventana a patio', 'Finestra su cortile'), 'balcony': ('Balcony', 'Balcón', 'Balcone')}
-ROOMS = [  # MUESTRA
-    dict(id='a1', flat='A', owner='fam', price=420, bills=0, m2=12, bed=135, bath=False, mates=4, win='street', min=5),
-    dict(id='a2', flat='A', owner='fam', price=380, bills=0, m2=10, bed=90, bath=False, mates=4, win='court', min=5),
-    dict(id='a3', flat='A', owner='fam', price=490, bills=0, m2=15, bed=135, bath=True, mates=4, win='balcony', min=9),
-    dict(id='b1', flat='B', owner='fam', price=390, bills=40, m2=11, bed=135, bath=False, mates=3, win='street', min=5),
-    dict(id='b2', flat='B', owner='fam', price=430, bills=40, m2=13, bed=135, bath=False, mates=3, win='balcony', min=5),
-    dict(id='c1', flat='C', owner='fam', price=400, bills=0, m2=12, bed=105, bath=False, mates=3, win='street', min=5),
+W = {'street': ('Exterior, street window', 'Exterior, ventana a la calle', 'Esterna, finestra su strada'), 'terrace': ('Exterior, onto the terrace', 'Exterior, a la terraza', 'Esterna, sulla terrazza'), 'court': ('Window onto a courtyard', 'Ventana a patio', 'Finestra su cortile'), 'balcony': ('Balcony', 'Balcón', 'Balcone')}
+CLIMA = {'ac': ('Air conditioning, hot and cold', 'Aire acondicionado frío y calor', 'Aria condizionata caldo e freddo'),
+         'rad_fan': ('Radiator and ceiling fan light', 'Radiador y lámpara-ventilador', 'Radiatore e lampada con ventilatore'),
+         'rad': ('Radiator', 'Radiador', 'Radiatore')}
+# Habitaciones reales (Rocío, 07/12/2026). id = código del panel en minúsculas. m2 con approx=True: aproximado.
+# Precio, m² del panel y disponibilidad salen de build/panel.json; aquí, valores de respaldo.
+def _R(id, flat, price, m2, win, clima, photos=(), approx=False):
+    return dict(id=id, flat=flat, owner='fam', price=price, bills=1, m2=m2, approx=approx, bed=90, bath=False,
+                mates=FLATS[flat]['rooms'] - 1, win=win, clima=clima, min=6, photos=list(photos))
+ROOMS = [
+    _R('rio-1', 'RIO', 400, 12.1, 'street', 'ac', ['r88-room-1']),
+    _R('rio-2', 'RIO', 400, 10.1, 'street', 'ac', ['r88-room-2']),
+    _R('rio-3', 'RIO', 400, 10, 'street', 'ac', ['r88-room-3']),
+    _R('rio-4', 'RIO', 400, 9.8, 'street', 'ac', ['r88-room-4']),
+    _R('rio-5', 'RIO', 400, 9.5, 'street', 'ac', ['r88-room-5', 'r88-room-5b']),
+    _R('sag-1', 'SAG', 440, 9.2, 'street', 'rad_fan'),
+    _R('sag-2', 'SAG', 440, 8.9, 'street', 'rad_fan'),
+    _R('sag-3', 'SAG', 440, 7.6, 'court', 'rad_fan'),
+    _R('sag-4', 'SAG', 440, 8.4, 'court', 'rad_fan'),
+    _R('alc-1', 'ALC', 380, 7.5, 'street', 'ac', ['al2-room-1a', 'al2-room-1b', 'al2-room-1c'], approx=True),
+    _R('alc-2', 'ALC', 380, 8, 'street', 'ac', ['al2-room-2a', 'al2-room-2b'], approx=True),
+    _R('alc-3', 'ALC', 380, 8, 'court', 'ac', ['al2-room-3a', 'al2-room-3b'], approx=True),
+    _R('rtj-1', 'RTJ', 400, 7.5, 'terrace', 'rad', approx=True),
+    _R('rtj-2', 'RTJ', 400, 8, 'terrace', 'rad', approx=True),
+    _R('rtj-3', 'RTJ', 400, 7.5, 'court', 'rad', approx=True),
 ]
-SAMPLE_ROOMS = True
+SAMPLE_ROOMS = False
 if PANEL:  # precios y m² del panel para las habitaciones que existan en él
     for _r in ROOMS:
         _h = PANEL.get('habitaciones', {}).get(_r['id'].upper())
         if not _h: continue
-        if _h.get('m2'): _r['m2'] = _h['m2']
+        if _h.get('m2'): _r['m2'] = _h['m2']; _r['approx'] = False
         _r['price'] = _panel.price_on(PANEL, _r['id'], _h.get('piso'), _h['precio'], TODAY)
         _r['seasons'] = _panel.seasons(PANEL, _r['id'], _h.get('piso'))
     # fuera de la web: «Publicada = No» y ocupadas sin fecha de fin (larga estancia)
@@ -205,7 +247,7 @@ def room_svg(r):
     f = FLATS[r['flat']]; bw = 120 if r['bed'] >= 135 else 100 if r['bed'] >= 105 else 80
     wx, ww = (110, 100) if r['win'] == 'balcony' else (120, 80)
     bath = '<rect x="140" y="130" width="70" height="40" fill="#cfe6f5" stroke="var(--ink)" stroke-width="2"/><circle cx="160" cy="150" r="8" fill="#fff" stroke="var(--ink)" stroke-width="2"/>' if r['bath'] else ''
-    return (f'<svg viewBox="0 0 320 200" role="img" aria-label="Plan {r["m2"]} m²"><rect width="320" height="200" fill="{f["hue"]}" opacity=".35"/>'
+    return (f'<svg viewBox="0 0 320 200" role="img" aria-label="Plan {m2_txt(r, "en")}"><rect width="320" height="200" fill="{f["hue"]}" opacity=".35"/>'
             f'<rect x="20" y="18" width="280" height="164" rx="6" fill="var(--card)" stroke="var(--ink)" stroke-width="3"/>'
             f'<rect x="{wx}" y="12" width="{ww}" height="10" fill="{f["hue"]}" stroke="var(--ink)" stroke-width="2"/>'
             f'<rect x="36" y="{170-bw}" width="80" height="{bw}" rx="6" fill="{f["hue"]}" stroke="var(--ink)" stroke-width="2"/>'
@@ -213,7 +255,7 @@ def room_svg(r):
             f'<rect x="200" y="36" width="84" height="40" rx="3" fill="var(--soft)" stroke="var(--ink)" stroke-width="2"/>'
             f'<circle cx="242" cy="96" r="13" fill="var(--soft)" stroke="var(--ink)" stroke-width="2"/>'
             f'<rect x="236" y="130" width="48" height="40" fill="var(--soft)" stroke="var(--ink)" stroke-width="2"/>{bath}'
-            f'<text x="130" y="62" font-family="Archivo,sans-serif" font-weight="800" font-size="18" fill="var(--ink)">{r["m2"]} m²</text></svg>')
+            f'<text x="130" y="62" font-family="Archivo,sans-serif" font-weight="800" font-size="18" fill="var(--ink)">{m2_txt(r, "en")}</text></svg>')
 
 def room_title(r, lang):
     f = FLATS[r['flat']]
@@ -221,15 +263,22 @@ def room_title(r, lang):
              f"Habitación {r['id'].upper()}, {f['es'].split(' · ')[1]}, a {f['walk']} min a pie de la UC3M Leganés",
              f"Stanza {r['id'].upper()}, {f['it'].split(' · ')[1]}, a {f['walk']} min a piedi dalla UC3M Leganés")
 
+def m2_txt(r, lang):
+    v = f"{r['m2']:g}"
+    if lang != 'en': v = v.replace('.', ',')
+    return ('~' if r.get('approx') else '') + v + ' m²'
+
 def bills_txt(r, lang):
-    return T(lang, 'Bills included', 'Gastos incluidos') if not r['bills'] else T(lang, f'+ €{r["bills"]} fixed bills', f'+ {r["bills"]} € de gastos fijos', f'+ {r["bills"]} € di spese fisse')
+    f = FLATS[r['flat']]
+    return L(f['inc'], lang) + T(lang, '; ', '; ', '; ') + T(lang, 'not included: ', 'aparte: ', 'a parte: ') + L(f['extra'], lang)
 
 def specs(r, lang):
     f = FLATS[r['flat']]
     rows = [(T(lang,'Campus','Campus'), f"{f['walk']} min {T(lang,'walk','a pie')}"), (T(lang,'Station','Estación'), f"{f['stMin']} min · {f['st']}"),
-            (T(lang,'Size','Tamaño'), f"{r['m2']} m²"), (T(lang,'Bed','Cama'), f"{r['bed']} cm"),
+            (T(lang,'Size','Tamaño'), m2_txt(r, lang)), (T(lang,'Bed','Cama'), f"{r['bed']} × 200 cm"),
             (T(lang,'Bathroom','Baño'), T(lang,'private','privado') if r['bath'] else T(lang,'shared','compartido')),
             (T(lang,'Flatmates','Compañeros'), str(r['mates'])), (T(lang,'Window','Ventana'), L(W[r['win']],lang)),
+            (T(lang,'Heating and cooling','Climatización','Climatizzazione'), L(CLIMA[r['clima']], lang)),
             (T(lang,'Available','Disponible'), fmt_date(r['frm'], lang)), (T(lang,'Minimum stay','Estancia mínima'), f"{r['min']} {T(lang,'months','meses')}"),
             (T(lang,'Weekly cleaning','Limpieza semanal','Pulizia settimanale'), cleaning_txt(r, lang))]
     return rows
@@ -244,11 +293,12 @@ def card(r, lang):
     f = FLATS[r['flat']]
     sp = specs(r, lang)
     tag = '<span class="tag sample">SAMPLE</span>' if SAMPLE_ROOMS else ''
+    pic = photo(r['photos'][0], lang) if r['photos'] else room_svg(r)
     return (f'<article class="room" data-price="{r["price"]}" data-flat="{r["flat"]}" data-bills="{r["bills"]}" data-bath="{int(r["bath"])}">'
-            f'<div class="pic">{room_svg(r)}{tag}</div><div class="body">'
+            f'<div class="pic">{pic}{tag}</div><div class="body">'
             f'<div class="price">{eur(r["price"],lang)}<small> / {T(lang,"month","mes")}</small></div><div><b>{bills_txt(r,lang)}</b></div><div class="avail">{avail_text(r,lang)}</div><div class="avail">{cleaning_txt(r,lang)}</div>'
             f'<h3 style="margin:0"><a href="{url("rooms",lang,r["id"])}">{e(f[lang])} · {r["id"].upper()}</a></h3>'
-            '<div class="specs">' + ''.join(f'<div><span>{k}</span> {v}</div>' for k, v in sp[:2] + sp[3:9:1] if k) + '</div>'
+            '<div class="specs">' + ''.join(f'<div><span>{k}</span> {v}</div>' for k, v in (sp[i] for i in (0, 2, 5, 6, 7)) if k) + '</div>'
             f'<a class="btn ink" href="{url("rooms",lang,r["id"])}">{T(lang,"See room","Ver habitación")}</a></div></article>')
 
 def sample_note(lang):
@@ -347,8 +397,23 @@ from PIL import Image as _Img
 def _dims(stem, w):
     with _Img.open(os.path.join(HERE, 'img', f'{stem}-{w}.webp')) as im: return im.size
 
+# Fotos de los pisos (Rocío): <stem> → (alt en, es, it). Sin Street View ni renders.
+_FN = {'r88': ('Calle Rioja flat', 'piso de la calle Rioja', 'appartamento di Calle Rioja'), 's37': ('Calle Sagra flat', 'piso de la calle Sagra', 'appartamento di Calle Sagra'),
+       'al2': ('Calle Alcudia flat', 'piso de la calle Alcudia', 'appartamento di Calle Alcudia'), 'rt22': ('Calle Río Tajo flat', 'piso de la calle Río Tajo', 'appartamento di Calle Río Tajo')}
+_KIND = {'room': ('Room {n} with bed, desk, chair and wardrobe', 'Habitación {n} con cama, escritorio, silla y armario', 'Stanza {n} con letto, scrivania, sedia e armadio'),
+         'hab': ('Bedroom with single bed, desk and chair', 'Dormitorio con cama individual, escritorio y silla', 'Camera con letto singolo, scrivania e sedia'),
+         'bano': ('Shared bathroom with shower', 'Baño compartido con ducha', 'Bagno condiviso con doccia'),
+         'cocina': ('Fitted kitchen', 'Cocina equipada', 'Cucina attrezzata'),
+         'comedor': ('Dining area with breakfast bar and stools', 'Comedor con barra y taburetes', 'Zona pranzo con bancone e sgabelli'),
+         'salon': ('Living room with sofa and TV', 'Salón con sofá y televisión', 'Soggiorno con divano e TV'),
+         'patio': ('Private courtyard of the flat', 'Patio del piso', 'Cortile dell’appartamento')}
+def flat_alt(stem):
+    p = stem.split('-'); fl = _FN[p[0]]; kind = _KIND[p[1]]
+    n = ''.join(ch for ch in (p[2] if len(p) > 2 else '') if ch.isdigit())
+    return tuple(f"{k.format(n=n)}, {f}" for k, f in zip(kind, fl))
+
 def photo(stem, lang, eager=False):
-    en, es, it = next((a, b, c) for s_, a, b, c in PHOTOS if s_ == stem)
+    en, es, it = next(((a, b, c) for s_, a, b, c in PHOTOS if s_ == stem), None) or flat_alt(stem)
     alt = {'en': en, 'es': es, 'it': it}[lang]
     w1, h1 = _dims(stem, 1200); w2, _ = _dims(stem, 600)
     return (f'<figure class="ph"><img src="/assets/img/{stem}-600.webp" srcset="/assets/img/{stem}-600.webp {w2}w, /assets/img/{stem}-1200.webp {w1}w" '
@@ -406,8 +471,7 @@ def build_lang(lang):
 <div class="filters" id="filters" hidden>
 <label for="fMax">{T(lang,"Max price","Precio máx.")}<select id="fMax"><option value="9999">—</option><option value="400">€400</option><option value="450">€450</option><option value="500">€500</option></select></label>
 <label for="fFlat">{T(lang,"Area","Zona")}<select id="fFlat"><option value="">{T(lang,"All","Todas")}</option>{opts}</select></label>
-<label class="chk" for="fBills"><input type="checkbox" id="fBills">{T(lang,"Bills included","Gastos incluidos")}</label>
-<label class="chk" for="fBath"><input type="checkbox" id="fBath">{T(lang,"Private bathroom","Baño privado")}</label></div>
+</div>
 <div class="rooms" id="list">{''.join(card(r, lang) for r in ROOMS)}</div>
 <div class="cols" style="margin-top:40px"><div class="panel"><h2 style="font-size:26px">{T(lang,"How booking works","Cómo se reserva")}</h2><div class="tl">
 <div><b>{T(lang,"1. Message us","1. Escríbenos")}</b>{T(lang,"Send your dates and the room you like by email or phone.","Envía tus fechas y la habitación que te interesa por correo o teléfono.","Inviaci le tue date e la stanza che ti interessa per email o telefono.")}</div>
@@ -415,9 +479,9 @@ def build_lang(lang):
 <div><b>{T(lang,"3. Contract","3. Contrato")}</b>{T(lang,"A seasonal contract for your study period, with your UC3M admission letter.","Contrato de temporada por tu periodo de estudios, con tu carta de admisión de la UC3M.")}</div>
 <div><b>{T(lang,"4. Move in","4. Entrada")}</b>{T(lang,"Deposit as set by law and an inventory with photos.","Fianza según la ley e inventario con fotos.")}</div></div></div>
 <div class="panel"><h2 style="font-size:26px">{T(lang,"Price context","Contexto de precios")}</h2>{bars(lang)}{src(lang,PRICE_SRC)}</div></div>
-<div style="margin-top:32px">{interiors_soon(lang)}{area_gallery(lang)}</div>
+<div style="margin-top:32px">{area_gallery(lang)}</div>
 <h2 style="margin-top:32px">{T(lang,"Ask about a room","Pregunta por una habitación")}</h2>{contact_box(lang)}</div></div>
-<script>{{const f=document.getElementById('filters');f.hidden=false;const g=i=>document.getElementById(i);const run=()=>{{const m=+g('fMax').value,fl=g('fFlat').value,b=g('fBills').checked,ba=g('fBath').checked;document.querySelectorAll('#list .room').forEach(c=>{{const ok=+c.dataset.price<=m&&(!fl||c.dataset.flat===fl)&&(!b||c.dataset.bills==='0')&&(!ba||c.dataset.bath==='1');c.classList.toggle('hide',!ok)}})}};f.addEventListener('change',run)}}</script>'''
+<script>{{const f=document.getElementById('filters');f.hidden=false;const g=i=>document.getElementById(i);const run=()=>{{const m=+g('fMax').value,fl=g('fFlat').value;document.querySelectorAll('#list .room').forEach(c=>{{const ok=+c.dataset.price<=m&&(!fl||c.dataset.flat===fl);c.classList.toggle('hide',!ok)}})}};f.addEventListener('change',run)}}</script>'''
     faqs_rooms = [
         (T(lang,'How much does a student room cost in Leganés?','¿Cuánto cuesta una habitación de estudiante en Leganés?'),
          T(lang,'Rooms in shared flats in Leganés are usually advertised at about €350–550 a month, against a median of about €550–600 in Madrid city (Idealista and HousingAnywhere, Q2 2026). The UC3M hall in Leganés costs €872–1,075 with full board.',
@@ -425,9 +489,9 @@ def build_lang(lang):
         (T(lang,'Is room cleaning available?','¿Hay servicio de limpieza de la habitación?','C’è un servizio di pulizia della stanza?'),
          T(lang,'Yes. You can add a weekly cleaning of your room; ask us for the price.','Sí. Puedes añadir una limpieza semanal de tu habitación; consúltanos el precio.','Sì. Puoi aggiungere una pulizia settimanale della tua stanza; chiedici il prezzo.')),
         (T(lang,'Can I rent for one semester only?','¿Puedo alquilar solo un cuatrimestre?'),
-         T(lang,'Yes. Each listing shows its minimum stay; most rooms accept one semester (about 5 months).','Sí. Cada ficha indica la estancia mínima; la mayoría admite un cuatrimestre (unos 5 meses).')),
+         T(lang,'The minimum stay is 6 months. For a single semester of about 5 months, ask us: we can sometimes agree it.','La estancia mínima es de 6 meses. Para un solo cuatrimestre, de unos 5 meses, pregúntanos: a veces se puede acordar.','La permanenza minima è di 6 mesi. Per un solo semestre di circa 5 mesi chiedici: a volte si può concordare.')),
         (T(lang,'Can I register (empadronarme) at the flat?','¿Puedo empadronarme en el piso?'),
-         T(lang,'Yes. You need the padrón certificate to get the personal transport card and the €10 Abono Joven.','Sí. Necesitas el certificado de padrón para sacar la tarjeta de transporte personal y el Abono Joven de 10 €.')),
+         T(lang,'Ask us when you enquire about a room. You need the padrón certificate to get the personal transport card and the €10 Abono Joven.','Pregúntanoslo al consultar por la habitación. Necesitas el certificado de padrón para sacar la tarjeta de transporte personal y el Abono Joven de 10 €.','Chiedicelo quando ci contatti per la stanza. Ti serve il certificato di padrón per ottenere la tessera dei trasporti personale e l’Abono Joven da 10 €.')),
         (T(lang,'Do I have to pay before seeing the room?','¿Tengo que pagar antes de ver la habitación?'),
          T(lang,'No. We always do a live video call before any reservation payment.','No. Siempre hacemos una videollamada en directo antes de cualquier pago de reserva.')),
     ]
@@ -436,8 +500,8 @@ def build_lang(lang):
            'Habitaciones amuebladas en pisos compartidos a minutos de la UC3M Leganés, por cuatrimestre o curso. Precios, minutos a pie al campus y disponibilidad.'),
          body, crumbs=C('rooms'), faqs=faqs_rooms,
          h1band=(T(lang,'Student rooms near UC3M Leganés campus','Habitaciones para estudiantes cerca del campus de la UC3M Leganés'),
-                 T(lang,'Furnished rooms in shared flats, let directly by the owners, from a 6-minute walk to campus. Semester or full year; video call before you reserve.',
-                   'Habitaciones amuebladas en pisos compartidos, alquiladas directamente por sus propietarios, desde 6 minutos a pie del campus. Por cuatrimestre o curso; videollamada antes de reservar.')))
+                 T(lang,'Furnished rooms in shared flats, let directly by the owners, from a 7-minute walk to campus. Minimum stay 6 months; video call before you reserve.',
+                   'Habitaciones amuebladas en pisos compartidos, alquiladas directamente por sus propietarios, desde 7 minutos a pie del campus. Estancia mínima de 6 meses; videollamada antes de reservar.')))
 
     # ---------- ROOM PAGES ----------
     for r in ROOMS:
@@ -446,7 +510,13 @@ def build_lang(lang):
         tbl = '<div class="scroll"><table><tbody>' + ''.join(f'<tr><th>{k}</th><td>{v}</td></tr>' for k, v in sp) + \
               f'<tr><th>{T(lang,"Rent","Renta")}</th><td>{eur(r["price"],lang)} / {T(lang,"month","mes")} · {bills_txt(r,lang)}</td></tr>' + \
               f'<tr><th>{T(lang,"Owner","Propietario")}</th><td>{OWNERS[r["owner"]][lang]}</td></tr></tbody></table></div>'
-        body = f'''<div class="band"><div class="wrap cols"><div><div class="gallery"><div class="pic">{room_svg(r)}</div></div>{interiors_soon(lang)}{sample_note(lang)}<div class="mini">{area_gallery(lang, 3, heading=False)}</div></div>
+        rph = ''.join(photo(p, lang, eager=(i == 0)) for i, p in enumerate(r['photos']))
+        top = f'<div class="gallery photos">{rph}</div>' if rph else f'<div class="gallery"><div class="pic">{room_svg(r)}</div></div>{interiors_soon(lang)}'
+        fph = ''.join(photo(p, lang) for p in f['photos'])
+        flat_h = (f'<h2 style="font-size:24px;margin-top:24px">{T(lang,"The flat","El piso","L’appartamento")}</h2><p>{L(f["common"], lang)}.</p>'
+                  + (f'<div class="gallery photos">{fph}</div>' if fph else '')
+                  + (f'<p class="note">{T(lang,"Photos of the shared rooms; we will tell you on the video call which bedroom is which.","Fotos de las habitaciones y zonas del piso; en la videollamada te decimos cuál es cada dormitorio.","Foto delle camere e delle zone comuni; in videochiamata ti diciamo qual è ogni camera.")}</p>' if r['flat'] == 'RTJ' else ''))
+        body = f'''<div class="band"><div class="wrap cols"><div>{top}{flat_h}<h2 style="font-size:24px;margin-top:24px">{T(lang,"The area","La zona","La zona")}</h2><div class="mini">{area_gallery(lang, 3, heading=False)}</div></div>
 <div><div class="price">{eur(r["price"],lang)}<small> / {T(lang,"month","mes")}</small></div><p><b>{bills_txt(r,lang)}</b></p>{tbl}{avail_cal(r, lang)}
 <h2 style="font-size:24px;margin-top:20px">{T(lang,"Ask about this room","Pregunta por esta habitación")}</h2>{contact_box(lang, r["id"])}</div></div></div>'''
         title = room_title(r, lang)
