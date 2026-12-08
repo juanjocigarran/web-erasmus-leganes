@@ -114,21 +114,21 @@
    "piso": "RTJ",
    "nombre": "Room 1",
    "m2": null,
-   "precio": 800,
+   "precio": 400,
    "publicada": true
   },
   "RTJ-2": {
    "piso": "RTJ",
    "nombre": "Room 2",
    "m2": null,
-   "precio": 800,
+   "precio": 400,
    "publicada": true
   },
   "RTJ-3": {
    "piso": "RTJ",
    "nombre": "Room 3",
    "m2": null,
-   "precio": 800,
+   "precio": 400,
    "publicada": true
   }
  },
@@ -207,5 +207,5 @@
   }
  ],
  "tarifas": [],
- "generado": "2026-12-08T13:31:28.663Z"
+ "generado": "2026-12-08T14:01:22.651Z"
 }
