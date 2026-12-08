@@ -18,6 +18,8 @@ SITE = {
     'updated': '2026-12-08',
     # Mientras las habitaciones sean de muestra y falten los datos legales, no indexar.
     'prelaunch': False,
+    # Medición sin cookies (GoatCounter). '' = sin medición. Código del sitio, p. ej. 'tinbye'.
+    'goatcounter': '',
 }
 CONTACT = {
     'whatsapp': '34666512389',     # móvil de Rocío (Google Contacts); None = sin botón de WhatsApp
@@ -183,6 +185,10 @@ def faq_html(lang, faqs):
     for q, a in faqs: h += f'<h3>{q}</h3><p>{a}</p>'
     return h + '</div></section>'
 
+GC_TAG = (f'<script data-goatcounter="https://{SITE["goatcounter"]}.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>\n'
+          if SITE.get('goatcounter') else '')
+
+
 def page(key, lang, title, desc, body, room=None, crumbs=None, faqs=None, schema=None, h1band=None):
     path = url(key, lang, room)
     alts = {l: url(key, l, (room if room else None)) for l in LANGS}
@@ -226,7 +232,7 @@ def page(key, lang, title, desc, body, room=None, crumbs=None, faqs=None, schema
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,500..800&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/site.css">
 <script type="application/ld+json">{ld}</script>
-</head>
+{GC_TAG}</head>
 <body>
 <header class="top"><div class="bar"><a class="logo" href="{url('home',lang)}"><i>C5</i>{e(SITE["name"])}</a><nav class="main" aria-label="{T(lang,'Main','Principal')}">{nav}</nav><div class="langsw">{sw}</div></div></header>
 <main>{body}</main>
@@ -726,10 +732,15 @@ def build_lang(lang):
             (T(lang,'Retention','Conservación'), T(lang,'Enquiries without a contract: up to 12 months. Tenants: for the contract and the legal limitation periods.','Consultas sin contrato: hasta 12 meses. Inquilinos: durante el contrato y los plazos legales de prescripción.')),
             (T(lang,'Recipients','Destinatarios'), T(lang,'No transfers except legal obligations. The email provider (Google) and, if you use it, WhatsApp (Meta) process messages as processors or under their own terms, which may involve transfers to the United States covered by the EU-US Data Privacy Framework.','No se ceden datos salvo obligación legal. El proveedor de correo (Google) y, si lo usas, WhatsApp (Meta) tratan los mensajes como encargados o según sus condiciones, lo que puede suponer transferencias a Estados Unidos amparadas por el Marco de Privacidad de Datos UE-EE. UU.')),
             (T(lang,'Website','Sitio web'), T(lang,'Hosted on GitHub Pages, which may log visitors\' IP addresses for security.','Alojado en GitHub Pages, que puede registrar la IP de los visitantes por seguridad.')),
+            *([(T(lang,'Visit statistics','Estadísticas de visitas','Statistiche delle visite'), T(lang,'We count visits with GoatCounter (EU-based service) to know which pages and countries interest students. It uses no cookies and stores nothing in your browser; it receives the page, referrer, browser, screen size and an approximate country derived from your IP address, which is not stored. Basis: legitimate interest in improving the site (art. 6.1.f GDPR). Data are kept in aggregated form.','Contamos las visitas con GoatCounter (servicio con sede en la UE) para saber qué páginas y países interesan a los estudiantes. No usa cookies ni guarda nada en tu navegador; recibe la página, la procedencia, el navegador, el tamaño de pantalla y un país aproximado derivado de tu IP, que no se conserva. Base: interés legítimo en mejorar el sitio (art. 6.1.f RGPD). Los datos se conservan de forma agregada.','Contiamo le visite con GoatCounter (servizio con sede nell’UE) per sapere quali pagine e paesi interessano agli studenti. Non usa cookie né salva nulla nel tuo browser; riceve la pagina, la provenienza, il browser, la dimensione dello schermo e un paese approssimativo ricavato dal tuo IP, che non viene conservato. Base: interesse legittimo a migliorare il sito (art. 6.1.f GDPR). I dati sono conservati in forma aggregata.'))] if SITE.get('goatcounter') else []),
             (T(lang,'Rights','Derechos'), T(lang,'Access, rectification, erasure, objection, restriction and portability by email to the controller. You may complain to the Agencia Española de Protección de Datos (aepd.es).','Acceso, rectificación, supresión, oposición, limitación y portabilidad por correo al responsable. Puedes reclamar ante la Agencia Española de Protección de Datos (aepd.es).'))]
     body = '<div class="band legal"><div class="wrap"><div class="scroll"><table><tbody>' + ''.join(f'<tr><th>{a}</th><td>{b}</td></tr>' for a, b in rows) + '</tbody></table></div></div></div>'
     page('privacy', lang, T(lang,'Privacy policy','Política de privacidad') + ' | ' + SITE['name'], T(lang,'How we handle your data.','Cómo tratamos tus datos.'), body, crumbs=C('privacy'), h1band=(T(lang,'Privacy policy','Política de privacidad'), ''))
-    body = '<div class="band legal"><div class="wrap"><p>' + T(lang,'This website does not use cookies or store anything in your browser, and it has no analytics or advertising tools, so no consent banner is needed (LSSI art. 22.2). Fonts are loaded from Google Fonts, which receives your IP address to deliver them. If analytics are added later, they will only load after you accept them.','Este sitio no usa cookies ni guarda nada en tu navegador, y no tiene herramientas de analítica ni publicidad, por lo que no necesita aviso de consentimiento (art. 22.2 LSSI). Las fuentes se cargan desde Google Fonts, que recibe tu dirección IP para servirlas. Si se añadiera analítica, solo se cargaría tras aceptarla.') + '</p></div></div>'
+    if SITE.get('goatcounter'):
+        ck = T(lang,'This website does not use cookies or store anything in your browser, and it has no advertising tools, so no consent banner is needed (LSSI art. 22.2). We count visits with GoatCounter, a cookieless statistics service: it does not identify you or follow you across sites (see the privacy policy). Fonts are loaded from Google Fonts, which receives your IP address to deliver them.','Este sitio no usa cookies ni guarda nada en tu navegador, y no tiene herramientas de publicidad, por lo que no necesita aviso de consentimiento (art. 22.2 LSSI). Contamos las visitas con GoatCounter, un servicio de estadísticas sin cookies que no te identifica ni te sigue entre sitios (ver la política de privacidad). Las fuentes se cargan desde Google Fonts, que recibe tu dirección IP para servirlas.','Questo sito non usa cookie né salva nulla nel tuo browser e non ha strumenti pubblicitari, quindi non serve un avviso di consenso (art. 22.2 LSSI). Contiamo le visite con GoatCounter, un servizio di statistiche senza cookie che non ti identifica né ti segue tra siti (vedi l’informativa privacy). I font sono caricati da Google Fonts, che riceve il tuo indirizzo IP per fornirli.')
+    else:
+        ck = T(lang,'This website does not use cookies or store anything in your browser, and it has no analytics or advertising tools, so no consent banner is needed (LSSI art. 22.2). Fonts are loaded from Google Fonts, which receives your IP address to deliver them. If analytics are added later, they will only load after you accept them.','Este sitio no usa cookies ni guarda nada en tu navegador, y no tiene herramientas de analítica ni publicidad, por lo que no necesita aviso de consentimiento (art. 22.2 LSSI). Las fuentes se cargan desde Google Fonts, que recibe tu dirección IP para servirlas. Si se añadiera analítica, solo se cargaría tras aceptarla.')
+    body = '<div class="band legal"><div class="wrap"><p>' + ck + '</p></div></div>'
     page('cookies', lang, T(lang,'Cookie policy','Política de cookies') + ' | ' + SITE['name'], T(lang,'This site uses no cookies.','Este sitio no usa cookies.'), body, crumbs=C('cookies'), h1band=(T(lang,'Cookie policy','Política de cookies'), ''))
 
     servicios.build(lang, sys.modules[__name__])
@@ -797,6 +808,9 @@ Sitemap: {D}/sitemap.xml
     open(os.path.join(OUT, 'llms.txt'), 'w', encoding='utf-8').write('\n'.join(lines) + '\n')
     open(os.path.join(OUT, 'CNAME'), 'w').write(SITE['domain'].replace('https://', '') + '\n')
     open(os.path.join(OUT, '.nojekyll'), 'w').write('')
+    # Clave IndexNow (ver build/indexnow.py)
+    from indexnow import KEY
+    open(os.path.join(OUT, KEY + '.txt'), 'w').write(KEY)
     print('pages:', len(PAGES) * 1, 'files ok')
 
 if __name__ == '__main__':

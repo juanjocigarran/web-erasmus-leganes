@@ -1,0 +1,32 @@
+# Avisa a IndexNow (Bing, Yandex, Seznam, Naver…) de las páginas cambiadas
+# cuando se sube a main una versión nueva de docs/ (cambios hechos a mano o por Claude).
+# Las publicaciones del panel avisan desde panel.yml.
+name: IndexNow
+on:
+  push:
+    branches: [main]
+    paths: ['docs/**']
+  workflow_dispatch:
+    inputs:
+      todas:
+        description: 'Avisar de todas las URL del sitemap'
+        type: boolean
+        default: false
+permissions:
+  contents: read
+jobs:
+  indexnow:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Avisar
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ "${{ inputs.todas }}" = "true" ]; then
+            python3 build/indexnow.py --all
+          elif [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            python3 build/indexnow.py --diff HEAD~1 HEAD
+          else
+            python3 build/indexnow.py --diff "${{ github.event.before }}" "${{ github.sha }}"
+          fi

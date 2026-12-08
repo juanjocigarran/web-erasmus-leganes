@@ -39,6 +39,7 @@ jobs:
           PY
       - run: python3 build/build.py
       - name: Publicar si hay cambios
+        id: publicar
         run: |
           git config user.name "panel-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -46,3 +47,8 @@ jobs:
           git diff --cached --quiet && echo "Sin cambios" && exit 0
           git commit -m "Web: actualización desde el panel de habitaciones"
           git push
+          echo "publicado=1" >> "$GITHUB_OUTPUT"
+      # Los push hechos con GITHUB_TOKEN no disparan otros flujos: el aviso IndexNow va aquí.
+      - name: Avisar a IndexNow (Bing y otros)
+        if: steps.publicar.outputs.publicado == '1'
+        run: python3 build/indexnow.py --diff HEAD~1 HEAD
