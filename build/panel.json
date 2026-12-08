@@ -1,0 +1,211 @@
+{
+ "pisos": {
+  "RIO": {
+   "barrio": "Zarzaquemada",
+   "fianza_meses": 1,
+   "minimo_meses": 6,
+   "suministros": "Luz aparte (aprox. 35 €/mes)"
+  },
+  "SAG": {
+   "barrio": "Zarzaquemada",
+   "fianza_meses": 1,
+   "minimo_meses": 6,
+   "suministros": "Luz aparte (aprox. 35 €/mes)"
+  },
+  "ALC": {
+   "barrio": "Zarzaquemada",
+   "fianza_meses": 1,
+   "minimo_meses": 6,
+   "suministros": "Luz aparte (aprox. 35 €/mes)"
+  },
+  "RTJ": {
+   "barrio": "San Nicasio",
+   "fianza_meses": 1,
+   "minimo_meses": 6,
+   "suministros": "Luz aparte (aprox. 35 €/mes)"
+  }
+ },
+ "habitaciones": {
+  "RIO-1": {
+   "piso": "RIO",
+   "nombre": "Room 1",
+   "m2": null,
+   "precio": 400,
+   "publicada": true
+  },
+  "RIO-2": {
+   "piso": "RIO",
+   "nombre": "Room 2",
+   "m2": null,
+   "precio": 400,
+   "publicada": true
+  },
+  "RIO-3": {
+   "piso": "RIO",
+   "nombre": "Room 3",
+   "m2": null,
+   "precio": 400,
+   "publicada": true
+  },
+  "RIO-4": {
+   "piso": "RIO",
+   "nombre": "Room 4",
+   "m2": null,
+   "precio": 400,
+   "publicada": true
+  },
+  "RIO-5": {
+   "piso": "RIO",
+   "nombre": "Room 5",
+   "m2": null,
+   "precio": 400,
+   "publicada": true
+  },
+  "SAG-1": {
+   "piso": "SAG",
+   "nombre": "Room 1",
+   "m2": 9.2,
+   "precio": 440,
+   "publicada": true
+  },
+  "SAG-2": {
+   "piso": "SAG",
+   "nombre": "Room 2",
+   "m2": 8.9,
+   "precio": 440,
+   "publicada": true
+  },
+  "SAG-3": {
+   "piso": "SAG",
+   "nombre": "Room 3",
+   "m2": 7.6,
+   "precio": 440,
+   "publicada": true
+  },
+  "SAG-4": {
+   "piso": "SAG",
+   "nombre": "Room 4",
+   "m2": 8.4,
+   "precio": 440,
+   "publicada": true
+  },
+  "ALC-1": {
+   "piso": "ALC",
+   "nombre": "Room 1",
+   "m2": null,
+   "precio": 380,
+   "publicada": true
+  },
+  "ALC-2": {
+   "piso": "ALC",
+   "nombre": "Room 2",
+   "m2": null,
+   "precio": 380,
+   "publicada": true
+  },
+  "ALC-3": {
+   "piso": "ALC",
+   "nombre": "Room 3",
+   "m2": null,
+   "precio": 380,
+   "publicada": true
+  },
+  "RTJ-1": {
+   "piso": "RTJ",
+   "nombre": "Room 1",
+   "m2": null,
+   "precio": 800,
+   "publicada": true
+  },
+  "RTJ-2": {
+   "piso": "RTJ",
+   "nombre": "Room 2",
+   "m2": null,
+   "precio": 800,
+   "publicada": true
+  },
+  "RTJ-3": {
+   "piso": "RTJ",
+   "nombre": "Room 3",
+   "m2": null,
+   "precio": 800,
+   "publicada": true
+  }
+ },
+ "ocupacion": [
+  {
+   "habitacion": "RIO-1",
+   "desde": "2026-09-01",
+   "hasta": "2026-12-31",
+   "estado": "Ocupada"
+  },
+  {
+   "habitacion": "RIO-5",
+   "desde": "2026-09-01",
+   "hasta": "2026-12-31",
+   "estado": "Ocupada"
+  },
+  {
+   "habitacion": "RIO-2",
+   "desde": "2026-09-01",
+   "hasta": "2027-06-30",
+   "estado": "Ocupada"
+  },
+  {
+   "habitacion": "RIO-3",
+   "desde": "2026-09-01",
+   "hasta": "2027-06-30",
+   "estado": "Ocupada"
+  },
+  {
+   "habitacion": "RIO-4",
+   "desde": "2026-09-01",
+   "hasta": "2027-06-30",
+   "estado": "Ocupada"
+  },
+  {
+   "habitacion": "SAG-2",
+   "desde": "2026-09-01",
+   "hasta": null,
+   "estado": "Ocupada"
+  },
+  {
+   "habitacion": "ALC-1",
+   "desde": "2026-09-01",
+   "hasta": "2027-06-30",
+   "estado": "Ocupada"
+  },
+  {
+   "habitacion": "ALC-2",
+   "desde": "2026-09-01",
+   "hasta": "2027-06-30",
+   "estado": "Ocupada"
+  },
+  {
+   "habitacion": "ALC-3",
+   "desde": "2026-09-01",
+   "hasta": "2027-06-30",
+   "estado": "Ocupada"
+  },
+  {
+   "habitacion": "RTJ-1",
+   "desde": "2026-09-01",
+   "hasta": "2027-06-30",
+   "estado": "Ocupada"
+  },
+  {
+   "habitacion": "RTJ-2",
+   "desde": "2026-09-01",
+   "hasta": "2027-06-30",
+   "estado": "Ocupada"
+  },
+  {
+   "habitacion": "RTJ-3",
+   "desde": "2026-09-01",
+   "hasta": "2027-02-28",
+   "estado": "Ocupada"
+  }
+ ],
+ "tarifas": [],
+ "generado": "2026-12-08T13:31:28.663Z"
+}
