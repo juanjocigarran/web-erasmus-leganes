@@ -1,0 +1,48 @@
+# Reconstruye la web cuando la hoja privada publica build/panel.json,
+# a diario (para que «Libre desde» avance con la fecha) o a mano.
+name: Panel de habitaciones → web
+on:
+  push:
+    branches: [main]
+    paths: ['build/panel.json']
+  schedule:
+    - cron: '17 4 * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: build-web
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install pillow
+      - name: Validar panel.json
+        run: |
+          python3 - <<'PY'
+          import json, os, sys
+          p = 'build/panel.json'
+          if not os.path.exists(p): sys.exit(0)
+          d = json.load(open(p, encoding='utf-8'))
+          err = []
+          for o in d.get('ocupacion', []):
+              if o.get('hasta') and o['hasta'] < o['desde']: err.append(f"Ocupación {o['habitacion']}: 'hasta' anterior a 'desde'")
+          for t in d.get('tarifas', []):
+              if t['hasta'] < t['desde']: err.append(f"Tarifa {t['aplica']}: 'hasta' anterior a 'desde'")
+              if not 100 <= t['precio'] <= 2000: err.append(f"Tarifa {t['aplica']}: precio fuera de rango")
+          if err: print('\n'.join(err)); sys.exit(1)
+          PY
+      - run: python3 build/build.py
+      - name: Publicar si hay cambios
+        run: |
+          git config user.name "panel-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs
+          git diff --cached --quiet && echo "Sin cambios" && exit 0
+          git commit -m "Web: actualización desde el panel de habitaciones"
+          git push

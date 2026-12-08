@@ -43,6 +43,11 @@ FLATS = {
 from datetime import timedelta
 AVAIL = {k: v for k, v in json.load(open(os.path.join(HERE, 'disponibilidad.json'), encoding='utf-8')).items() if not k.startswith('_')}
 TODAY = date.fromisoformat(SITE['updated'])
+import panel as _panel  # hoja privada «Tinbye · Panel de habitaciones» → build/panel.json
+PANEL = _panel.load()
+if PANEL:
+    AVAIL = _panel.availability(PANEL)
+    TODAY = max(TODAY, _panel.generated(PANEL), date.today())  # la disponibilidad avanza con cada reconstrucción
 def _busy(rid):
     return sorted((date.fromisoformat(p['desde']), date.fromisoformat(p['hasta'])) for p in AVAIL.get(rid, []))
 def free_from(rid):
@@ -67,6 +72,15 @@ ROOMS = [  # MUESTRA
     dict(id='c1', flat='C', owner='fam', price=400, bills=0, m2=12, bed=105, bath=False, mates=3, win='street', min=5),
 ]
 SAMPLE_ROOMS = True
+if PANEL:  # precios y m² del panel para las habitaciones que existan en él
+    for _r in ROOMS:
+        _h = PANEL.get('habitaciones', {}).get(_r['id'].upper())
+        if not _h: continue
+        if _h.get('m2'): _r['m2'] = _h['m2']
+        _r['price'] = _panel.price_on(PANEL, _r['id'], _h.get('piso'), _h['precio'], TODAY)
+        _r['seasons'] = _panel.seasons(PANEL, _r['id'], _h.get('piso'))
+    # fuera de la web: «Publicada = No» y ocupadas sin fecha de fin (larga estancia)
+    ROOMS = [_r for _r in ROOMS if PANEL.get('habitaciones', {}).get(_r['id'].upper(), {}).get('publicada', True) and free_from(_r['id']).year < 2099]
 for _r in ROOMS: _r['frm'] = free_from(_r['id']).isoformat()
 
 # Rutas por clave de página
@@ -257,6 +271,8 @@ def contact_box(lang, room=None):
 MON = {'en': 'JFMAMJJASOND', 'es': 'EFMAMJJASOND', 'it': 'GFMAMGLASOND'}
 def avail_text(r, lang):
     bu, ff, nb = busy_until(r['id']), free_from(r['id']), next_busy(r['id'])
+    if bu and bu.year >= 2099:  # ocupación sin fecha de fin (panel)
+        return T(lang, 'Occupied, long stay. Ask us about future availability.', 'Ocupada, larga estancia. Pregúntanos por la disponibilidad futura.', 'Occupata, lunga permanenza. Chiedici la disponibilità futura.')
     t = (T(lang, f'Occupied until {fmt_date(bu.isoformat(),"en")}. Free from {fmt_date(ff.isoformat(),"en")}', f'Ocupada hasta el {fmt_date(bu.isoformat(),"es")}. Libre desde el {fmt_date(ff.isoformat(),"es")}',
            f'Occupata fino al {fmt_date(bu.isoformat(),"it")}. Libera dal {fmt_date(ff.isoformat(),"it")}') if bu else
          T(lang, 'Free now', 'Libre ya', 'Libera da subito'))
