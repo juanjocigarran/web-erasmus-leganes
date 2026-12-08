@@ -46,7 +46,9 @@ TODAY = date.fromisoformat(SITE['updated'])
 import panel as _panel  # hoja privada «Tinbye · Panel de habitaciones» → build/panel.json
 PANEL = _panel.load()
 if PANEL:
-    AVAIL = _panel.availability(PANEL)
+    _cods = {c.lower() for c in PANEL.get('habitaciones', {})}  # solo las habitaciones del panel; el resto sigue en disponibilidad.json
+    AVAIL = {k: v for k, v in AVAIL.items() if k not in _cods}
+    AVAIL.update(_panel.availability(PANEL))
     TODAY = max(TODAY, _panel.generated(PANEL), date.today())  # la disponibilidad avanza con cada reconstrucción
 def _busy(rid):
     return sorted((date.fromisoformat(p['desde']), date.fromisoformat(p['hasta'])) for p in AVAIL.get(rid, []))
