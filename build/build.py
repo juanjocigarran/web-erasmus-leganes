@@ -19,7 +19,7 @@ SITE = {
     # Mientras las habitaciones sean de muestra y falten los datos legales, no indexar.
     'prelaunch': False,
     # Medición sin cookies (GoatCounter). '' = sin medición. Código del sitio, p. ej. 'tinbye'.
-    'goatcounter': '',
+    'goatcounter': 'tinbye',
 }
 CONTACT = {
     'whatsapp': '34666512389',     # móvil de Rocío (Google Contacts); None = sin botón de WhatsApp
