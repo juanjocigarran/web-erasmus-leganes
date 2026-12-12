@@ -159,6 +159,7 @@ def fmt_date(s, lang):
     return f'{d} {M[lang][m-1]} {y}'
 IT = json.load(open(os.path.join(HERE, 'it.json'), encoding='utf-8')) if os.path.exists(os.path.join(HERE, 'it.json')) else {}
 MISSING = []
+MIN_STAY_IT = 4  # meses; solo versión italiana (semestre Erasmus). ES/EN siguen con r['min'] (6)
 def T(lang, en, es, it=None):
     if lang == 'en': return en
     if lang == 'es': return es
@@ -284,7 +285,7 @@ def specs(r, lang):
             (T(lang,'Bathroom','Baño'), T(lang,'private','privado') if r['bath'] else T(lang,'shared','compartido')),
             (T(lang,'Flatmates','Compañeros'), str(r['mates'])), (T(lang,'Window','Ventana'), L(W[r['win']],lang)),
             (T(lang,'Heating and cooling','Climatización','Climatizzazione'), L(CLIMA[r['clima']], lang)),
-            (T(lang,'Available','Disponible'), fmt_date(r['frm'], lang)), (T(lang,'Minimum stay','Estancia mínima'), f"{r['min']} {T(lang,'months','meses')}"),
+            (T(lang,'Available','Disponible'), fmt_date(r['frm'], lang)), (T(lang,'Minimum stay','Estancia mínima'), f"{MIN_STAY_IT if lang == 'it' else r['min']} {T(lang,'months','meses')}"),
             (T(lang,'Weekly cleaning','Limpieza semanal','Pulizia settimanale'), cleaning_txt(r, lang))]
     return rows
 
@@ -494,7 +495,7 @@ def build_lang(lang):
         (T(lang,'Is room cleaning available?','¿Hay servicio de limpieza de la habitación?','C’è un servizio di pulizia della stanza?'),
          T(lang,'Yes. You can add a weekly cleaning of your room; ask us for the price.','Sí. Puedes añadir una limpieza semanal de tu habitación; consúltanos el precio.','Sì. Puoi aggiungere una pulizia settimanale della tua stanza; chiedici il prezzo.')),
         (T(lang,'Can I rent for one semester only?','¿Puedo alquilar solo un cuatrimestre?'),
-         T(lang,'The minimum stay is 6 months. For a single semester of about 5 months, ask us: we can sometimes agree it.','La estancia mínima es de 6 meses. Para un solo cuatrimestre, de unos 5 meses, pregúntanos: a veces se puede acordar.','La permanenza minima è di 6 mesi. Per un solo semestre di circa 5 mesi chiedici: a volte si può concordare.')),
+         T(lang,'The minimum stay is 6 months. For a single semester of about 5 months, ask us: we can sometimes agree it.','La estancia mínima es de 6 meses. Para un solo cuatrimestre, de unos 5 meses, pregúntanos: a veces se puede acordar.',f'La permanenza minima è di {MIN_STAY_IT} mesi, quanto basta per un semestre Erasmus. Se il tuo soggiorno è più breve, chiedici: a volte si può concordare.')),
         (T(lang,'Can I register (empadronarme) at the flat?','¿Puedo empadronarme en el piso?'),
          T(lang,'Ask us when you enquire about a room. You need the padrón certificate to get the personal transport card and the €10 Abono Joven.','Pregúntanoslo al consultar por la habitación. Necesitas el certificado de padrón para sacar la tarjeta de transporte personal y el Abono Joven de 10 €.','Chiedicelo quando ci contatti per la stanza. Ti serve il certificato di padrón per ottenere la tessera dei trasporti personale e l’Abono Joven da 10 €.')),
         (T(lang,'Do I have to pay before seeing the room?','¿Tengo que pagar antes de ver la habitación?'),
@@ -506,7 +507,8 @@ def build_lang(lang):
          body, crumbs=C('rooms'), faqs=faqs_rooms,
          h1band=(T(lang,'Student rooms near UC3M Leganés campus','Habitaciones para estudiantes cerca del campus de la UC3M Leganés'),
                  T(lang,'Furnished rooms in shared flats, let directly by the owners, from a 7-minute walk to campus. Minimum stay 6 months; video call before you reserve.',
-                   'Habitaciones amuebladas en pisos compartidos, alquiladas directamente por sus propietarios, desde 7 minutos a pie del campus. Estancia mínima de 6 meses; videollamada antes de reservar.')))
+                   'Habitaciones amuebladas en pisos compartidos, alquiladas directamente por sus propietarios, desde 7 minutos a pie del campus. Estancia mínima de 6 meses; videollamada antes de reservar.',
+                   f'Stanze arredate in appartamenti condivisi, affittate direttamente dai proprietari, a partire da 7 minuti a piedi dal campus. Soggiorno minimo {MIN_STAY_IT} mesi (un semestre Erasmus); videochiamata prima di prenotare.')))
 
     # ---------- ROOM PAGES ----------
     for r in ROOMS:
